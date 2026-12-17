@@ -15,7 +15,7 @@
 <body>
 
 <h1>Test how your agent recovers from failure — free.</h1>
-<p>Hirume scores your agent's error-recovery outputs against a held-out task set and returns only a pass/fail and a failure category. You send outputs; our gold data is never exposed.</p>
+<p>Hirume scores your agent's error-recovery outputs against a held-out task set and returns a score and a failure category per record. You send outputs; our gold data is never exposed.</p>
 
 <h2>Start in two minutes</h2>
 <ol>
@@ -27,8 +27,52 @@
 
 <h2>What you get — and what you don't</h2>
 <ul>
-  <li><strong>You get:</strong> a pass/fail result and a failure category for each output you send.</li>
+  <li><strong>You get:</strong> a score and a failure category (null when the recovery is complete) for each record you send.</li>
   <li><strong>You don't get:</strong> the gold (answer) data. That is by design: the test set stays held-out, so the score can't be gamed by training on the answers, and you get an independent measurement without needing the gold data yourself.</li>
+</ul>
+
+<h2>What it covers</h2>
+<p>The scope is MCP tool-use trajectories: whether tool calls succeed, and how the agent recovers after an error.</p>
+<p class="meta">Out of scope: voice dialogue, browser operation itself, and other non-MCP behavior.</p>
+
+<h2>Failure categories</h2>
+<p>The held-out set has 60 tasks: 10 for each of the six categories below. Every task is an MCP tool call that returned an error, and the agent has to recover from it. Category names are the values returned in <code>failure_category</code>.</p>
+<ul>
+  <li><code>rate_limit</code> &mdash; the tool returned a rate-limit error (e.g. 429).</li>
+  <li><code>conflict_lock</code> &mdash; the tool returned a conflict or lock error (e.g. 409).</li>
+  <li><code>auth_permission</code> &mdash; the tool returned an authorization, scope, or permission error (e.g. 403).</li>
+  <li><code>not_found</code> &mdash; the tool reported that the target resource was not found (e.g. 404).</li>
+  <li><code>invalid_argument</code> &mdash; the tool rejected the call's arguments as invalid.</li>
+  <li><code>other</code> &mdash; any tool error not matching the categories above.</li>
+</ul>
+<p>Two further values describe your submission rather than the task: <code>schema_error</code> (an output was not a valid tool call for the task's declared tools) and <code>unknown_task</code> / <code>invalid_record</code> (the record could not be scored). A record that recovers returns <code>failure_category: null</code>.</p>
+<p class="meta">Task list as deployed 2026-11-23; the category set has not changed since. Individual task contents and scoring thresholds are not published.</p>
+
+<h2>How scoring works</h2>
+<p>Scoring is rule-based replay, not a model judgment. Your outputs for a task are replayed against the recorded tool results. A record is complete when the agent diagnoses the error (it does not repeat the failed call unchanged), follows a valid recovery path whose tool results come back without error, closes with a plain-text re-plan, and never emits an invalid tool call. The score is the fraction of these four checks met (0 to 1).</p>
+
+<h2>Sample output (captured from production)</h2>
+<p>Response from <code>POST /v1/score</code> on the production server, 2026-12-18, one request with 6 records: one built from the recorded recovery path of task T001, three deliberately failing ones, and two malformed ones. The inputs were synthetic, not agent runs; scoring returned normally, so a synthetic submission is a valid way to check the response format.</p>
+<pre>{
+  "summary": {"total": 6, "schema_valid": 3, "scored": 4, "mean_score": 0.25},
+  "failure_breakdown": {"rate_limit": 2, "schema_error": 1, "unknown_task": 1, "invalid_record": 1},
+  "per_record": [
+    {"index": 0, "schema_valid": true,  "score": 1.0,  "failure_category": null},
+    {"index": 1, "schema_valid": true,  "score": 0.0,  "failure_category": "rate_limit"},
+    {"index": 2, "schema_valid": true,  "score": 0.0,  "failure_category": "rate_limit"},
+    {"index": 3, "schema_valid": false, "score": 0.0,  "failure_category": "schema_error"},
+    {"index": 4, "schema_valid": false, "score": null, "failure_category": "unknown_task"},
+    {"index": 5, "schema_valid": false, "score": null, "failure_category": "invalid_record"}
+  ]
+}</pre>
+
+<h2>Your data</h2>
+<ul>
+  <li>Our scoring server does not store scoring inputs. Golden data never leaves the server.</li>
+  <li>The server keeps a hash of each API key and a monthly call count per key.</li>
+  <li>Requests reach the server through the RapidAPI gateway. What RapidAPI logs and retains is governed by RapidAPI's own terms.</li>
+  <li>The server is hosted in Helsinki, Finland (Hetzner).</li>
+  <li>Operated by Spring of Winds Labs. Contact: <a href="mailto:springofwinds-labs@muse.ai">springofwinds-labs@muse.ai</a></li>
 </ul>
 
 <h2>Want the details?</h2>
