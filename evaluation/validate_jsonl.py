@@ -2,11 +2,13 @@
 # -*- coding: utf-8 -*-
 """Standalone validator for springofwindslabs JSONL datasets (stdlib only).
 
-Reproduces the structural rules of our production PreQC gate:
+Syntax- and format-level checks only (a subset of our production PreQC gate):
   * strict JSON per line
-  * declared-tools-only function calls (no phantom tools / argument keys)
+  * required fields and parseable `tools` definitions
   * role alternation for conversation tracks
   * case/steps/conclusion structure for CoT tracks
+It does NOT reliably detect semantic defects such as undeclared tool names,
+missing required arguments, or tool turns without a preceding call.
 
 Usage:
   python validate_jsonl.py --track mcp_tool_use dataset.jsonl

@@ -1,28 +1,30 @@
 {
   "measured_at": "2026-11-19",
-  "total_rows": 28922,
-  "total_pass": 28922,
+  "corrected_at": "2026-12-24",
+  "note": "row counts are shipped rows (16 packages); 28,922 earlier was build-output count; schema pass is syntax/format level only",
+  "total_rows": 26403,
+  "total_pass": 26403,
   "pass_rate": 100.0,
   "editions": [
     {
-      "total": 2190,
-      "ok": 2190,
+      "total": 1000,
+      "ok": 1000,
       "bad_json": 0,
       "errors": {},
       "edition": "1K Edition (Lot1)",
       "track": "agent_cot"
     },
     {
-      "total": 1521,
-      "ok": 1521,
+      "total": 1000,
+      "ok": 1000,
       "bad_json": 0,
       "errors": {},
       "edition": "1K Edition (Lot1)",
       "track": "function_calling"
     },
     {
-      "total": 1808,
-      "ok": 1808,
+      "total": 1000,
+      "ok": 1000,
       "bad_json": 0,
       "errors": {},
       "edition": "1K Edition (Lot1)",

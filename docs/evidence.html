@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Validation evidence — Spring of Winds Labs</title>
-<meta name="description" content="Measured validation evidence for Spring of Winds Labs agent training data: 28,922 rows, 100% schema pass, public validator, and a verbatim shipped row.">
+<meta name="description" content="Measured validation evidence for Spring of Winds Labs agent training data: 26,403 shipped rows, 100% syntax/format-level schema pass, public validator, and a verbatim shipped row.">
 <link rel="canonical" href="https://springofwindslabs.github.io/springofwinds-datasets/evidence.html">
 <style>
   :root {
@@ -37,7 +37,7 @@
   <div class="wrap">
     <p class="muted" style="margin:0 0 6px"><a href="./">&larr; Spring of Winds Labs</a></p>
     <h1>Validation evidence</h1>
-    <p class="muted" style="margin:0">100% synthetic, no PII, no scraped content · 28,922 rows validated, 100% pass · SHA-256 provenance manifests · Apache-2.0 free samples</p>
+    <p class="muted" style="margin:0">100% synthetic, no PII, no scraped content · 26,403 shipped rows validated, 100% syntax/format-level pass · SHA-256 provenance manifests · Apache-2.0 free samples</p>
   </div>
 </header>
 
@@ -47,12 +47,13 @@
     <p>Every number below is produced by running <a href="https://github.com/springofwindslabs/springofwinds-datasets/blob/main/evaluation/validate_jsonl.py"><code>validate_jsonl.py</code></a> (stdlib-only, included in the repository) against the shipped dataset files. <strong>No sampling — 100% of rows are validated.</strong> Last measured: 2026-11-19.</p>
     <table>
       <tr><th>Metric</th><th>Result</th><th>Methodology</th></tr>
-      <tr><td>Schema validation pass rate</td><td class="num ok">28,922 / 28,922 (100.00%)</td><td>Deterministic structural validation of every row across all lots and editions</td></tr>
+      <tr><td>Schema validation pass rate</td><td class="num ok">26,403 / 26,403 (100.00%)</td><td>Syntax/format-level validation of every shipped row across all lots and editions (16 packages); not a semantic check</td></tr>
       <tr><td>Invalid JSON rows</td><td class="num ok">0</td><td>Strict JSONL parsing, UTF-8, one sample per row</td></tr>
-      <tr><td>Phantom tool calls / undeclared arguments</td><td class="num ok">0 (fails the row)</td><td>Every call checked against declared tool + argument schema</td></tr>
+      <tr><td>Phantom tool calls / undeclared arguments</td><td class="num">Not reliably detected by the public validator</td><td>The public validator is syntax/format-level only; a stricter separate audit found such defects in 197 rows, which were replaced</td></tr>
       <tr><td>Near-duplicate rate</td><td class="num ok">0 at threshold</td><td>3-gram Jaccard &ge; 0.85 exclusion vs. all prior rows incl. shipped lots</td></tr>
-      <tr><td>Validator self-test</td><td class="num ok">23 mutation classes</td><td>Gold rows must pass; deliberately corrupted variants must be caught</td></tr>
+      <tr><td>Validator self-test</td><td class="num ok">23 mutation classes (internal)</td><td>Internal production validators only; not evidence that the public script catches those classes</td></tr>
     </table>
+    <p><strong>Quality-gate thresholds (LLM judge):</strong> Lot1 1K = 8/10; Lot1 2K, Lot2 1K and Lot2 2K = 7/10. The judge is a local open-weight model. <strong>A frontier-model review of every row has not been performed.</strong> The public validator does not verify that CoT conclusions are grounded in the cited provisions.</p>
     <p>Full per-lot breakdown: <a href="https://github.com/springofwindslabs/springofwinds-datasets/blob/main/evaluation/EVALS.md">evaluation/EVALS.md</a> · Reproduce locally:</p>
     <pre>python validate_jsonl.py --track mcp_tool_use path/to/dataset.jsonl</pre>
     <h3>Free 50-row samples (Apache-2.0)</h3>
@@ -109,7 +110,7 @@
 <section id="quality">
   <div class="wrap">
     <h2>How quality is verified</h2>
-    <p>Generation-time schema gating &rarr; deterministic structural validation (declared tools/arguments only, strict role alternation) &rarr; 3-gram Jaccard &ge; 0.85 de-duplication against all shipped lots &rarr; independent LLM scoring &rarr; final review. The deterministic stage is public and reproducible (<a href="https://github.com/springofwindslabs/springofwinds-datasets/tree/main/evaluation">evaluation/</a>).</p>
+    <p>Generation-time schema gating &rarr; syntax/format-level validation (public script; does not reliably detect undeclared tools/arguments) &rarr; 3-gram Jaccard &ge; 0.85 de-duplication against all shipped lots (production pipeline) &rarr; independent LLM scoring &rarr; final review. A frontier-model review of every row has not been performed. The format-level stage is public and reproducible (<a href="https://github.com/springofwindslabs/springofwinds-datasets/tree/main/evaluation">evaluation/</a>).</p>
     <p>New lots are audited (hash, ID, 3-gram Jaccard) against previously shipped lots, so no budget is spent twice on the same row.</p>
   </div>
 </section>
@@ -120,9 +121,9 @@
     <p class="muted">Dates are actual shipment and measurement dates.</p>
     <table>
       <tr><th style="width:18%">Date</th><th>Release</th></tr>
-      <tr><td>2026-11-19</td><td>Validator re-run on all lots: <strong>28,922 / 28,922 rows, 100.00% schema pass, 0 invalid JSON</strong>. Self-pilot Run 1 report published (<a href="pilot-report.html">pilot-report.html</a>).</td></tr>
+      <tr><td>2026-11-19</td><td>Validator re-run on all lots: <strong>26,403 / 26,403 shipped rows, 100.00% schema pass, 0 invalid JSON</strong>. Self-pilot Run 1 report published (<a href="pilot-report.html">pilot-report.html</a>).</td></tr>
       <tr><td>2026-10-02</td><td>Evidence hub launched. Published a verbatim failure&rarr;recovery row from a shipped commercial lot (<code>ecom_research_pricing_retry_001</code>).</td></tr>
-      <tr><td>2026-09-27</td><td>Full-corpus deterministic validation measured: 28,922 / 28,922 rows, 100.00% schema pass. Validator published.</td></tr>
+      <tr><td>2026-09-27</td><td>Full-corpus syntax/format-level validation measured: 26,403 / 26,403 shipped rows, 100.00% schema pass. Validator published.</td></tr>
       <tr><td>2026-09-16 / 17</td><td>Commercial 1K v1.1 and Extended lots finalized for all four tracks, with cross-lot 3-gram Jaccard dedup audit.</td></tr>
     </table>
   </div>

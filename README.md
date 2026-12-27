@@ -29,11 +29,11 @@ replan   : re-sync rooms 41–50      ← autonomous recovery, no human in loop
 
 | Metric | Result | How it's measured |
 |---|---:|---|
-| **JSON validity** | 100.00% (0 / 28,922 invalid) | every line parsed as strict JSON |
-| **Schema compliance** | 100.00% (28,922 / 28,922) | deterministic validator, 100% of rows — no sampling |
-| **Function-calling integrity** | 100.00% | every call uses declared tools & declared argument keys only |
-| **MCP trajectory structure** | 100.00% | role alternation + recovery-step structure enforced |
-| **CoT step structure** | 100.00% | `reasoning_steps` ≥ 3, provision-grounded conclusion |
+| **JSON validity** | 100.00% (0 / 26,403 invalid) | every shipped line parsed as strict JSON |
+| **Schema compliance** | 100.00% (26,403 / 26,403) | syntax/format-level validator, 100% of shipped rows — no sampling; not a semantic check |
+| **Function-calling integrity** | not checked by the public validator | declared-tool / argument-key conformance is not reliably detected by `validate_jsonl.py` |
+| **MCP trajectory structure** | 100.00% | role alternation + required fields (format-level) |
+| **CoT step structure** | 100.00% | `reasoning_steps` ≥ 3 (format-level; conclusion grounding is not verified by the validator) |
 
 Evidence & reproduction: **[evaluation/EVALS.md](evaluation/EVALS.md)** ·
 **[evaluation/validate_jsonl.py](evaluation/validate_jsonl.py)** (stdlib-only — verify our numbers on your copy) ·
@@ -72,12 +72,12 @@ Reproducible recipes (metrics script, Axolotl smoke-test config, Unsloth loading
 
 ## Validation evidence (measured, 100% of rows)
 
-We validate **every shipped row** — not a sample — with a deterministic schema
+We validate **every shipped row** — not a sample — with a syntax/format-level
 validator before release. Latest full-corpus measurement:
 
 | Metric | Value |
 |---|---|
-| Rows validated (all shipped editions) | **28,922** |
+| Rows validated (all shipped editions, 16 packages) | **26,403** |
 | Schema validation pass rate | **100.00%** |
 | Invalid JSON rows | **0** |
 | Measurement date | 2026-11-19 |
@@ -87,9 +87,12 @@ validator before release. Latest full-corpus measurement:
 - Reproduce it yourself (stdlib-only, no dependencies): **[evaluation/validate_jsonl.py](evaluation/validate_jsonl.py)**
 - Machine-readable summary: **[evaluation/evals_summary.json](evaluation/evals_summary.json)**
 
-The validators themselves are regression-tested with mutation smoke suites
-(23 corruption classes must be caught: phantom tools, undeclared argument keys,
-broken step ordering, contradictory audit records).
+Quality-gate thresholds (LLM judge): Lot1 1K = 8/10; other lots = 7/10. A
+frontier-model review of every row has not been performed.
+
+The internal production validators (not the public script) have mutation smoke
+suites; these are not evidence that the public `validate_jsonl.py` catches
+phantom tools, undeclared argument keys or ungrounded CoT conclusions.
 
 ## Guarantees vs. non-guarantees
 
