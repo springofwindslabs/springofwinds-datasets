@@ -4,7 +4,8 @@
 - **Measured pilot report:** https://springofwindslabs.github.io/springofwinds-datasets/pilot-report.html — failure recovery 1/60 → 34/60 after fine-tuning on this corpus (measured 2026-11-19)
 - **Datasets & free samples (Hugging Face):** https://huggingface.co/springofwindslabs
 - **Purchase (Gumroad):** https://springofwindslabs.gumroad.com/
-
+- **Evolution Package — now available.** 50 curated MCP recovery cases (40 core cases + 10 failure-ending cases) from the MCP Agent Trajectory lot, for focused evaluation of agent recovery behaviour. Available on mroad: https://springofwindslabs.gumroad.com/l/evolution-package
+- 
 **Most agent failures are not tool failures. They are state failures.**
 The model believes the world is still valid — when reality has already changed.
 
