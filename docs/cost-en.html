@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Why our datasets cost what they cost | Spring of Winds Labs</title>
+<meta name="description" content="The cost-performance case for our 'Textbooks for AI' (TUKUYOMI): pricing explained by what one verified case costs, with an estimate of building the same data in-house." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3F1FA;
+    --paper:#FFFFFF;
+    --ink:#211D33;
+    --ink-2:#4C4664;
+    --ink-3:#8B84A3;
+    --line:#DDD8EE;
+    --indigo:#3D348B;
+    --indigo-bg:#ECEAF8;
+    --g1:#2563C9; --g1-bg:#EAF2FE;
+    --g2:#1F8A4C; --g2-bg:#E8F7EC;
+    --g3:#6C5CE7; --g3-bg:#EFEDFF;
+    --teal:#0E8C7F; --teal-bg:#E6F6F3;
+    --amber:#B97A00; --amber-bg:#FFF6DE;
+    --rose:#D64570; --rose-bg:#FDEEF3;
+    --gold:#E9A13B;
+    --radius:20px;
+    --shadow:0 10px 30px rgba(61,52,139,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131420;
+      --paper:#1E2030;
+      --ink:#EDEBF7;
+      --ink-2:#B9B4D0;
+      --ink-3:#8B84A3;
+      --line:#333550;
+      --indigo:#A79DFF;
+      --indigo-bg:#2A2A4A;
+      --g1:#7FA8F0; --g1-bg:#232C47;
+      --g2:#5FC98A; --g2-bg:#1E3A2B;
+      --g3:#B3A8FF; --g3-bg:#2C2750;
+      --teal:#4CC2B4; --teal-bg:#1C3532;
+      --amber:#E5B85C; --amber-bg:#3A311C;
+      --rose:#F08CAE; --rose-bg:#3D2430;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans JP", system-ui, sans-serif;
+    font-size:17px;
+    line-height:1.85;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],a.chip{min-height:44px}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px 56px}
+  h1,h2,h3{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;line-height:1.35;margin:0;word-break:keep-all;overflow-wrap:break-word}
+  p{margin:0}
+  .small{font-size:14px;color:var(--ink-3);line-height:1.7}
+  code{font-family:ui-monospace,Menlo,monospace}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    margin:0 -20px;
+    padding:38px 20px 0;
+    background:
+      radial-gradient(560px 260px at 10% -40px, var(--g1-bg) 0%, transparent 60%),
+      radial-gradient(520px 280px at 55% -60px, var(--g2-bg) 0%, transparent 60%),
+      radial-gradient(520px 280px at 95% -30px, var(--g3-bg) 0%, transparent 60%),
+      linear-gradient(180deg, var(--indigo-bg) 0%, var(--bg) 94%);
+    text-align:center;
+  }
+  .hero-inner{max-width:920px;margin:0 auto}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+    background:var(--paper);border:1.5px solid var(--line);
+    border-radius:999px;padding:7px 16px;
+    font-size:14px;font-weight:700;color:var(--indigo);
+    box-shadow:0 2px 10px rgba(61,52,139,.08);
+  }
+  .pill i{width:9px;height:9px;border-radius:50%;background:var(--gold);display:inline-block;flex:none}
+  .pill .pseg{white-space:nowrap}
+  .pill .pseg.dot{display:inline-flex;align-items:center;gap:8px}
+  @media(max-width:480px){.pill{font-size:13px;padding:6px 14px}}
+  .hero .lead .ph,.hero .sub .u,.hero .en .u{display:inline-block}
+  .hero .lead,.hero .sub{line-break:strict}
+  .hero h1{
+    margin-top:20px;
+    font-size:clamp(30px,6.8vw,50px);
+    font-weight:800;letter-spacing:.02em;line-height:1.25;
+  }
+  .hero h1 .accent{color:var(--g3)}
+  .hero .en{margin-top:8px;font-size:12.5px;letter-spacing:.14em;color:var(--ink-3);font-weight:500}
+  .hero .lead{
+    margin:20px auto 0;max-width:680px;
+    font-family:"M PLUS Rounded 1c",sans-serif;
+    font-size:clamp(20px,4.4vw,27px);font-weight:800;line-height:1.55;
+  }
+  .hero .lead em{font-style:normal;background:linear-gradient(transparent 62%, var(--amber-bg) 62%);padding:0 2px}
+  .hero .sub{margin:14px auto 0;max-width:640px;font-size:16.5px;color:var(--ink-2)}
+  .toc{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    margin:28px auto 6px;max-width:760px;
+  }
+  .toc a{
+    display:inline-flex;align-items:center;min-height:44px;
+    background:var(--paper);border:1.5px solid var(--line);border-radius:999px;
+    padding:8px 16px;font-size:14.5px;font-weight:700;color:var(--ink);
+    text-decoration:none;
+  }
+  .toc a b{margin-right:6px}
+  .toc a.c1 b{color:var(--g1)} .toc a.c2 b{color:var(--g2)}
+  .toc a.c3 b{color:var(--g3)} .toc a.cb b{color:var(--gold)}
+
+  /* ---------- SECTIONS ---------- */
+  section{margin-top:60px}
+  .sec-head{display:flex;gap:14px;align-items:flex-start}
+  .sec-num{
+    flex:none;width:44px;height:44px;border-radius:14px;
+    display:grid;place-items:center;
+    font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:20px;color:#fff;
+    background:var(--indigo);
+  }
+  .sec-num.c1{background:var(--g1)} .sec-num.c2{background:var(--g2)} .sec-num.c3{background:var(--g3)}
+  .sec-num.gold{background:var(--gold);color:#3A2A00}
+  @media (prefers-color-scheme: dark){ .sec-num{color:#14121F} .sec-num.gold{color:#3A2A00} }
+  .sec-head h2{font-size:clamp(23px,5vw,30px);font-weight:800;padding-top:4px}
+  .sec-head .kicker{font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--ink-3)}
+  .sec-body{margin-top:16px}
+  .card{
+    background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:22px;
+  }
+  .card + .card{margin-top:14px}
+  .note-box{
+    margin-top:16px;background:var(--amber-bg);border:1.5px dashed var(--gold);border-radius:16px;
+    padding:16px 18px;font-size:16px;
+  }
+  .note-box b{color:var(--amber)}
+
+  /* two kinds of data */
+  .tracks{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+  @media(min-width:640px){.tracks{grid-template-columns:1fr 1fr}}
+  .track{background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:22px;position:relative;overflow:hidden}
+  .track::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c,#ccc)}
+  .track h3{font-size:18.5px;font-weight:800;line-height:1.4}
+  .track .meta{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+  .track .desc{margin-top:12px;font-size:15.5px;color:var(--ink-2)}
+
+  /* why grid */
+  .why-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+  @media(min-width:640px){.why-grid{grid-template-columns:1fr 1fr 1fr}}
+  .why{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:20px}
+  .why .n{font-family:"M PLUS Rounded 1c",sans-serif;font-size:26px;font-weight:800;color:var(--g3)}
+  .why h3{font-size:17px;font-weight:800;margin-top:4px}
+  .why p{font-size:14.5px;color:var(--ink-2);margin-top:6px;line-height:1.75}
+
+  /* stat strip */
+  .stat-strip{
+    margin-top:16px;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;
+    padding:20px;display:grid;grid-template-columns:1fr;gap:16px;text-align:center;
+  }
+  @media(min-width:640px){.stat-strip{grid-template-columns:repeat(3,1fr)}}
+  .stat-strip.four{grid-template-columns:1fr}
+  @media(min-width:640px){.stat-strip.four{grid-template-columns:1fr 1fr}}
+  @media(min-width:900px){.stat-strip.four{grid-template-columns:repeat(4,1fr)}}
+  .stat-strip .num{font-family:"M PLUS Rounded 1c",sans-serif;font-size:30px;font-weight:800;line-height:1.2}
+  .stat-strip .num small{font-size:.55em;font-weight:800}
+  .stat-strip .lbl{font-size:13.5px;color:var(--ink-2);font-weight:500;margin-top:4px;line-height:1.6}
+
+  /* lead statement */
+  .lead-statement{
+    margin:22px auto 0;max-width:720px;
+    background:var(--paper);border:1.5px solid var(--indigo);border-radius:18px;
+    padding:18px 20px;
+    font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;
+    font-size:clamp(17px,3.8vw,21px);line-height:1.65;color:var(--ink);
+    box-shadow:var(--shadow);
+  }
+  .lead-statement strong{color:var(--indigo)}
+
+  /* price ladder */
+  .flow-line{
+    margin-top:16px;text-align:center;
+    font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:17px;
+  }
+  .flow-line span{color:var(--indigo);margin:0 6px}
+  .ladder{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+  @media(min-width:640px){.ladder{grid-template-columns:1fr 1fr}}
+  .tier{border-radius:18px;padding:20px;border:1.5px solid var(--line);background:var(--paper);position:relative;overflow:hidden}
+  .tier::before{content:"";position:absolute;left:0;top:0;right:0;height:6px;background:var(--c,var(--indigo))}
+  .tier .amt{font-family:"M PLUS Rounded 1c",sans-serif;font-size:30px;font-weight:800;line-height:1.2;margin-top:4px}
+  .tier .amt small{font-size:.5em;font-weight:800;color:var(--ink-3)}
+  .tier h3{font-size:17px;font-weight:800;margin-top:4px}
+  .tier h3 .en-name{display:block;font-size:12.5px;color:var(--ink-3);font-weight:700;letter-spacing:.04em}
+  .tier p{font-size:14.5px;color:var(--ink-2);margin-top:6px;line-height:1.75}
+  .tier .yen{margin-top:10px;font-size:13.5px;font-weight:700;border-radius:10px;padding:8px 10px;background:var(--bg)}
+
+  /* Q&A */
+  .qa h3{font-size:17px;font-weight:800;line-height:1.5}
+  .qa h3 .qb{
+    display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;
+    background:var(--rose);color:#fff;font-size:15px;font-weight:800;margin-right:8px;vertical-align:2px;
+    font-family:"M PLUS Rounded 1c",sans-serif;
+  }
+  .qa p{margin-top:8px;font-size:15.5px;color:var(--ink-2);line-height:1.8}
+
+  /* unit price table */
+  .ability-wrap{margin-top:16px;background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:10px;overflow:hidden}
+  table.ability-table{width:100%;border-collapse:collapse;font-size:15px}
+  table.ability-table th,table.ability-table td{padding:13px 12px;text-align:left;border-top:1px solid var(--line);vertical-align:top;line-height:1.7}
+  table.ability-table thead th{border-top:none;font-family:"M PLUS Rounded 1c",sans-serif;font-size:16px}
+  table.ability-table tbody th{font-weight:700;font-size:14.5px;min-width:180px}
+  table.ability-table tbody th .en-name{display:block;font-size:12.5px;color:var(--ink-3);font-weight:500}
+  table.ability-table td{color:var(--ink-2)}
+  table.ability-table td.amt{font-weight:700;color:var(--ink);white-space:nowrap}
+  @media(max-width:640px){
+    table.ability-table,table.ability-table tbody,table.ability-table tr,table.ability-table td{display:block;width:100%}
+    table.ability-table thead{display:none}
+    table.ability-table tr{border-top:1.5px solid var(--line);padding:6px 0}
+    table.ability-table tr:first-child{border-top:none}
+    table.ability-table tbody th{display:block;border-top:none;padding:8px 12px 0;min-width:0}
+    table.ability-table td{border-top:none;padding:4px 12px 10px}
+  }
+
+  /* bar chart */
+  .bars{margin-top:16px;background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:20px}
+  .bars h3{font-size:16.5px;font-weight:800}
+  .bars .unit{font-size:13px;color:var(--ink-3);margin-top:2px}
+  .bar-group{margin-top:16px}
+  .bar-group .gname{font-size:14px;font-weight:700}
+  .bar-group .gname span{font-size:12px;color:var(--ink-3);font-weight:500;margin-left:6px}
+  .bar-row{display:grid;grid-template-columns:64px 1fr 56px;gap:10px;align-items:center;margin-top:6px}
+  .bar-row .tk{font-size:12.5px;font-weight:800;color:var(--ink-2)}
+  .bar-track{background:var(--bg);border-radius:8px;height:18px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:8px;background:var(--g1)}
+  .bar-fill.k2{background:var(--g2)}
+  .bar-row .val{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:15px;text-align:right}
+  .bars .legend{display:flex;gap:18px;margin-top:14px;font-size:13px;color:var(--ink-2);font-weight:700}
+  .bars .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+
+  /* split bar */
+  .split{display:flex;height:26px;border-radius:999px;overflow:hidden;margin-top:12px}
+  .split .a{background:var(--g1)}
+  .split .b{background:var(--g2)}
+  .split-lbl{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700;margin-top:8px;flex-wrap:wrap}
+
+  /* detail list */
+  .dlist{margin:16px 0 0;padding:0;list-style:none}
+  .dlist li{padding:12px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.8}
+  .dlist li:first-child{border-top:none}
+  .dlist li b{color:var(--ink)}
+
+  /* simulator */
+  .sim-row{margin-top:18px}
+  .sim-row label{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;gap:12px}
+  .sim-row label output{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:19px;color:var(--indigo)}
+  .sim-row input[type="range"]{width:100%;margin-top:8px;accent-color:var(--indigo);min-height:32px}
+
+  /* status cards */
+  .status-list{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+  @media(min-width:640px){.status-list{grid-template-columns:1fr 1fr}}
+  .status{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+  .badge{flex:none;font-size:13px;font-weight:800;border-radius:999px;padding:5px 13px;margin-top:2px;white-space:nowrap}
+  .badge.done{background:var(--teal);color:#fff}
+  .badge.now{background:var(--gold);color:#3A2A00}
+  .badge.todo{background:var(--indigo-bg);color:var(--ink-2)}
+  .status h3{font-size:16.5px;font-weight:800}
+  .status p{font-size:14.5px;color:var(--ink-2);margin-top:2px;line-height:1.7}
+
+  /* closing */
+  .closing{
+    background:linear-gradient(160deg, var(--indigo-bg), var(--paper) 75%);
+    border:1.5px solid var(--line);border-radius:24px;padding:26px 22px;text-align:center;
+  }
+  .closing h2{font-size:clamp(21px,4.6vw,27px);font-weight:800}
+  .closing p{margin-top:10px;color:var(--ink-2);font-size:16px;max-width:620px;margin-left:auto;margin-right:auto}
+  .closing .big-link{
+    display:inline-flex;align-items:center;min-height:48px;margin-top:16px;
+    background:var(--indigo);color:#fff;font-weight:800;font-size:16px;
+    border-radius:999px;padding:10px 22px;text-decoration:none;
+    font-family:"M PLUS Rounded 1c",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){ .closing .big-link{color:#14121F} }
+
+  footer{
+    margin-top:56px;text-align:center;
+    border-top:1.5px solid var(--line);padding-top:28px;
+  }
+  footer .logo{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:20px;letter-spacing:.02em}
+  footer .logo span{color:var(--g3)}
+  footer p{font-size:14px;color:var(--ink-3);margin-top:6px}
+  footer .basis{max-width:760px;margin:14px auto 0;text-align:left;font-size:13px;color:var(--ink-3);line-height:1.8}
+
+  /* language link */
+  .lang-bar{text-align:right;padding-top:14px}
+  .lang-bar a{
+    display:inline-flex;align-items:center;min-height:44px;
+    font-size:14px;font-weight:700;color:var(--indigo);text-decoration:none;
+  }
+  .lang-bar a:hover{text-decoration:underline}
+  .contact-line{margin-top:14px;font-size:15px;color:var(--ink-2)}
+  .contact-line a{color:var(--indigo);font-weight:700;overflow-wrap:anywhere}
+
+  @media print{
+    body{background:#fff;font-size:15px}
+    .hero{background:#fff}
+    .toc,.sim-row input{display:none}
+    section{margin-top:36px}
+    .track,.card,.status,.why,.tier{break-inside:avoid}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="lang-bar"><a href="cost-ja.html">日本語版はこちら →</a></div>
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="pill"><i></i><span class="pseg">Spring of Winds Labs</span><span class="pseg dot"><i></i>A note on pricing · English edition</span><span class="pseg dot"><i></i>January 2027</span></span>
+      <h1>Why our datasets <span class="accent">cost what they cost</span></h1>
+      <p class="en">THE COST-PERFORMANCE CASE FOR &ldquo;TEXTBOOKS FOR AI&rdquo; (TUKUYOMI)</p>
+      <p class="lead">The cost-performance case for <em>&ldquo;Textbooks for AI&rdquo; (TUKUYOMI)</em></p>
+      <p class="sub">Data used to teach AI (generated data) cannot be priced by row count alone. This briefing explains the basis of our dataset pricing using a single yardstick &mdash; <span class="u">what one verified case costs</span> &mdash; and includes a comparison with building the same data in-house from scratch.</p>
+      <div class="lead-statement">In short: what a dataset costs is decided not by <strong>how many rows it has</strong>, but by <strong>whether each item has been verified to the point where it can be used as-is for scoring and training</strong>. Our evaluation cases are priced at <strong>$50 per case (about &yen;8,100)</strong> &mdash; a price that covers the full process: making the error actually happen, fixing it, and confirming that the fix worked.</div>
+      <nav class="toc">
+        <a class="c1" href="#ladder"><b>&#9670;</b>The price ladder</a>
+        <a class="c1" href="#unit"><b>&#9670;</b>Unit prices</a>
+        <a class="c2" href="#process"><b>&#9670;</b>Inside one case</a>
+        <a class="c2" href="#simulate"><b>&#9670;</b>Build-it-yourself estimate</a>
+        <a class="c3" href="#record"><b>&#9670;</b>Verification record</a>
+        <a class="cb" href="#summary"><b>&#9670;</b>Recommendations</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= 1 ================= -->
+  <section id="about">
+    <div class="sec-head">
+      <div class="sec-num c1">1</div>
+      <div>
+        <div class="kicker">What generated data is</div>
+        <h2>What generated data is &mdash; the &ldquo;Textbooks for AI&rdquo; idea</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>To make an AI smarter &mdash; especially an agent-type AI that does work using tools &mdash; it needs <strong>teaching material</strong>, just like a person does. Our datasets, &ldquo;Textbooks for AI,&rdquo; are collections of that material. The contents fall into two kinds.</p>
+      <div class="tracks">
+        <div class="track" style="--c:var(--g1)">
+          <h3>Training data</h3>
+          <div class="meta">Practice problems</div>
+          <p class="desc">Data that teaches the AI how to solve. It records many worked examples of the form &ldquo;when a request like this comes in, use the tools in this order.&rdquo; Volume is what matters here, so the price per row is relatively low.</p>
+        </div>
+        <div class="track" style="--c:var(--g3)">
+          <h3>Evaluation data</h3>
+          <div class="meta">Mock exams</div>
+          <p class="desc">Data that measures the AI&rsquo;s ability. Each item must be built so that &ldquo;did it handle this problem correctly?&rdquo; can be judged, which means every single case needs its correct answer confirmed (verified). Accuracy matters more than volume here.</p>
+        </div>
+      </div>
+      <div class="note-box">These two kinds cannot be lined up and compared by &ldquo;price per row.&rdquo; Practice problems cost money in <strong>gathering enough of them</strong>; mock exams cost money in <strong>confirming, case by case, that they can be graded correctly</strong>.</div>
+    </div>
+  </section>
+
+  <!-- ================= 2 ================= -->
+  <section id="why">
+    <div class="sec-head">
+      <div class="sec-num c3">2</div>
+      <div>
+        <div class="kicker">The per-row trap</div>
+        <h2>Why comparing by &ldquo;price per row&rdquo; misleads</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>When people think about the price of data, their eyes go to the per-row price. But there are three things a per-row price cannot show.</p>
+      <div class="why-grid">
+        <div class="why">
+          <div class="n">1</div>
+          <h3>Is it verified?</h3>
+          <p>Has anyone actually confirmed that the data is correct? Unverified data can teach the AI mistakes, or grade it wrongly. Verification takes work, case by case.</p>
+        </div>
+        <div class="why">
+          <div class="n">2</div>
+          <h3>Does it include failures?</h3>
+          <p>What troubles an AI in real work is not when things go smoothly, but when errors occur. Data that records failures such as rate limits and processing conflicts &mdash; and the recovery from them &mdash; can only be made by deliberately reproducing those failures.</p>
+        </div>
+        <div class="why">
+          <div class="n">3</div>
+          <h3>Is it ready to use as-is?</h3>
+          <p>Has the format been cleaned up, the classification defined, and duplicates removed? Data where this has not been done creates extra work on the buyer&rsquo;s side after purchase, and the total cost grows in the end.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section id="ladder">
+    <div class="sec-head">
+      <div class="sec-num c1">3</div>
+      <div>
+        <div class="kicker">The price ladder</div>
+        <h2>The price ladder &mdash; start small, scale up</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>Our pricing is not shaped to make you buy something big up front. The entry fees (the pilot and the Evolution Package) are designed to be credited toward the quotation if you later move on to the full set.</p>
+      <p class="flow-line">Try it<span>&rarr;</span>Check it on your own work<span>&rarr;</span>Adopt in earnest, if needed</p>
+      <div class="ladder">
+        <div class="tier" style="--c:var(--indigo)">
+          <div class="amt">$49</div>
+          <h3>Starter<span class="en-name">Starter 250</span></h3>
+          <p>For those who first want to see what is inside. A trial set of 250 rows.</p>
+          <div class="yen">Approx. &yen;7,900</div>
+        </div>
+        <div class="tier" style="--c:var(--g1)">
+          <div class="amt">$990</div>
+          <h3>Pilot<span class="en-name">Pilot evaluation</span></h3>
+          <p>The entry point for a paid evaluation on the buyer&rsquo;s own tasks &mdash; the material for judging full adoption. The fee is credited toward a later quotation.</p>
+          <div class="yen">Approx. &yen;160,000</div>
+        </div>
+        <div class="tier" style="--c:var(--gold)">
+          <div class="amt">$2,500</div>
+          <h3>Evaluation case set<span class="en-name">Evolution Package (50 cases)</span></h3>
+          <p>50 verified error-recovery cases, at $50 per case. If you later move on to the full set of 231 cases, the amount is credited toward that quotation.</p>
+          <div class="yen">Approx. &yen;405,000</div>
+        </div>
+        <div class="tier" style="--c:var(--g1)">
+          <div class="amt">$6,400<small>&ndash;</small></div>
+          <h3>1K tier<span class="en-name">Product datasets (about 1,000 rows each)</span></h3>
+          <p>Four products: MCP Agent Trajectory / Function Calling (English and Japanese) / Regulatory Compliance CoT. From $6,400 to $12,500 depending on the product.</p>
+          <div class="yen">Approx. &yen;1,040,000&ndash;&yen;2,030,000</div>
+        </div>
+        <div class="tier" style="--c:var(--g2)">
+          <div class="amt">$11,400<small>&ndash;</small></div>
+          <h3>2K tier<span class="en-name">Product datasets (about 3,300 rows in total)</span></h3>
+          <p>A larger edition in a separate lot from the 1K edition &mdash; about 3,300 rows in total, with different content from the 1K edition. Per-row prices are lower than the 1K edition (see the unit-price table in Section 6).</p>
+          <div class="yen">Approx. &yen;1,850,000&ndash;&yen;3,650,000</div>
+        </div>
+      </div>
+      <p class="small" style="margin-top:14px">Yen figures are approximate, converted at $1 = &yen;162 (based on the actual rate for the Evolution Package: $2,500 &asymp; &yen;405,000).</p>
+    </div>
+  </section>
+
+  <!-- ================= 4 ================= -->
+  <section id="evolution">
+    <div class="sec-head">
+      <div class="sec-num gold">4</div>
+      <div>
+        <div class="kicker">A closer look</div>
+        <h2>What is inside the Evolution Package &mdash; 50 cases, $2,500</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>Is roughly &yen;400,000 a lot for 50 cases? The answer is in what the package contains. These 50 cases were not picked at random.</p>
+      <div class="stat-strip four">
+        <div>
+          <div class="num">231</div>
+          <div class="lbl">The pool of verified cases. Every error-recovery pattern classified, the count fixed</div>
+        </div>
+        <div>
+          <div class="num">40</div>
+          <div class="lbl">Drawn from the pool unchanged (20 rate-limit cases / 20 lock-conflict cases)</div>
+        </div>
+        <div>
+          <div class="num">10</div>
+          <div class="lbl">&ldquo;Repaired, but the task still failed&rdquo; cases &mdash; newly generated to specification, from candidates that all passed inspection</div>
+        </div>
+        <div>
+          <div class="num">$50<small>/case</small></div>
+          <div class="lbl">Price per case, including verification of the full process (reproduction &rarr; repair &rarr; final verification &rarr; classification)</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <p>The point is <strong>selection</strong> and <strong>verification</strong>. What you are paying for is not the number 50 itself, but the accumulated pool of 231 verified cases, and the verification process that puts every case through &ldquo;hit the error &rarr; fix it &rarr; confirm the fix.&rdquo; What it would cost in labor to build the same 50 cases from scratch in-house is estimated in Section 8.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 5 ================= -->
+  <section id="faq">
+    <div class="sec-head">
+      <div class="sec-num c3">5</div>
+      <div>
+        <div class="kicker">Q &amp; A</div>
+        <h2>Common misunderstandings</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="card qa">
+        <h3><span class="qb">Q</span>Per row, isn&rsquo;t this more expensive than others?</h3>
+        <p>Comparing training data against training data by per-row price does mean something, but evaluation cases are a different field &mdash; the same way one mock-exam question and one practice problem are not worth the same. Evaluation cases are bought on whether they can be used for scoring as-is, and our $50 per case is a modest setting for a verified evaluation case.</p>
+      </div>
+      <div class="card qa">
+        <h3><span class="qb">Q</span>Wouldn&rsquo;t it be cheaper to make it ourselves?</h3>
+        <p>Making one evaluation case takes an environment where errors actually occur, executing the repair procedure, verifying the final state, and defining the classification. On engineering labor alone, assembling 50 cases in-house ordinarily costs far more than this package (an estimate with stated assumptions is in Section 8).</p>
+      </div>
+      <div class="card qa">
+        <h3><span class="qb">Q</span>Isn&rsquo;t it better value to buy a lot of cheap data?</h3>
+        <p>Where what you need is volume for training, that choice is also correct. But if the data used for evaluation is unverified, you cannot measure whether the AI got better or worse &mdash; and an improvement you cannot measure cannot support an investment decision. The conclusion is to use each where it belongs.</p>
+      </div>
+      <div class="card qa">
+        <h3><span class="qb">Q</span>I hesitate to pay a large amount up front.</h3>
+        <p>That is what the ladder is for. Look inside with the $49 Starter, check the effect on your own tasks with the $990 pilot, and only then judge full adoption. The entry fees are credited toward the higher quotation, so you never pay twice.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6 ================= -->
+  <section id="unit">
+    <div class="sec-head">
+      <div class="sec-num c1">6</div>
+      <div>
+        <div class="kicker">Details</div>
+        <h2>Unit prices by product</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>The prices shown on Gumroad are authoritative. Per-row prices are reference values computed as price &divide; rows. The 2K tier is a larger edition in a separate lot from the 1K edition; its per-row prices are the tier price divided back by the total row count (about 3,300 rows).</p>
+      <div class="ability-wrap">
+        <table class="ability-table">
+          <thead>
+            <tr><th>Product</th><th>Size</th><th>Price (USD)</th><th>Approx. in JPY</th><th>Per-row price</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Starter 250</th>
+              <td>250 rows</td><td class="amt">$49</td><td>Approx. &yen;7,900</td><td>$0.20</td>
+            </tr>
+            <tr>
+              <th>Function Calling (English)<span class="en-name">Function Calling EN</span></th>
+              <td>1K (1,000 rows)</td><td class="amt">$6,400</td><td>Approx. &yen;1,040,000</td><td>$6.40</td>
+            </tr>
+            <tr>
+              <th>MCP Agent Trajectory</th>
+              <td>1K (1,003 rows)</td><td class="amt">$7,300</td><td>Approx. &yen;1,180,000</td><td>$7.28</td>
+            </tr>
+            <tr>
+              <th>Function Calling (Japanese)<span class="en-name">Function Calling JA</span></th>
+              <td>1K (1,000 rows)</td><td class="amt">$8,500</td><td>Approx. &yen;1,380,000</td><td>$8.50</td>
+            </tr>
+            <tr>
+              <th>Regulatory Compliance CoT</th>
+              <td>1K (1,000 rows)</td><td class="amt">$12,500</td><td>Approx. &yen;2,030,000</td><td>$12.50</td>
+            </tr>
+            <tr>
+              <th>Function Calling (English)<span class="en-name">Function Calling EN</span></th>
+              <td>2K (3,300 rows in total)</td><td class="amt">$11,400</td><td>Approx. &yen;1,850,000</td><td>$3.45</td>
+            </tr>
+            <tr>
+              <th>MCP Agent Trajectory</th>
+              <td>2K (3,303 rows in total)</td><td class="amt">$13,200</td><td>Approx. &yen;2,140,000</td><td>$4.00</td>
+            </tr>
+            <tr>
+              <th>Function Calling (Japanese)<span class="en-name">Function Calling JA</span></th>
+              <td>2K (3,300 rows in total)</td><td class="amt">$15,300</td><td>Approx. &yen;2,480,000</td><td>$4.64</td>
+            </tr>
+            <tr>
+              <th>Regulatory Compliance CoT</th>
+              <td>2K (3,300 rows in total)</td><td class="amt">$22,500</td><td>Approx. &yen;3,650,000</td><td>$6.82</td>
+            </tr>
+            <tr>
+              <th>Evolution Package<span class="en-name">Evaluation case set (a separate category from training data)</span></th>
+              <td>50 cases</td><td class="amt">$2,500</td><td>Approx. &yen;405,000</td><td>$50.00 / case</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bars">
+        <h3>Per-row prices of the training data: 1K tier vs. 2K tier</h3>
+        <p class="unit">Unit: USD per row. The 2K tier figures are the tier price divided back by the total row count (about 3,300 rows).</p>
+        <div class="bar-group">
+          <div class="gname">MCP Agent Trajectory</div>
+          <div class="bar-row"><span class="tk">1K</span><div class="bar-track"><div class="bar-fill" style="width:58%"></div></div><span class="val">7.28</span></div>
+          <div class="bar-row"><span class="tk">2K</span><div class="bar-track"><div class="bar-fill k2" style="width:32%"></div></div><span class="val">4.00</span></div>
+        </div>
+        <div class="bar-group">
+          <div class="gname">FC English<span>Function Calling EN</span></div>
+          <div class="bar-row"><span class="tk">1K</span><div class="bar-track"><div class="bar-fill" style="width:51%"></div></div><span class="val">6.40</span></div>
+          <div class="bar-row"><span class="tk">2K</span><div class="bar-track"><div class="bar-fill k2" style="width:28%"></div></div><span class="val">3.45</span></div>
+        </div>
+        <div class="bar-group">
+          <div class="gname">FC Japanese<span>Function Calling JA</span></div>
+          <div class="bar-row"><span class="tk">1K</span><div class="bar-track"><div class="bar-fill" style="width:68%"></div></div><span class="val">8.50</span></div>
+          <div class="bar-row"><span class="tk">2K</span><div class="bar-track"><div class="bar-fill k2" style="width:37%"></div></div><span class="val">4.64</span></div>
+        </div>
+        <div class="bar-group">
+          <div class="gname">CoT Regulatory Compliance<span>Regulatory Compliance CoT</span></div>
+          <div class="bar-row"><span class="tk">1K</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="val">12.50</span></div>
+          <div class="bar-row"><span class="tk">2K</span><div class="bar-track"><div class="bar-fill k2" style="width:55%"></div></div><span class="val">6.82</span></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--g1)"></i>1K tier (about 1,000 rows)</span><span><i style="background:var(--g2)"></i>2K tier (about 3,300 rows in total)</span></div>
+      </div>
+      <div class="note-box">Evaluation cases ($50 per case) are not in this chart. Their unit is not a &ldquo;row&rdquo; but a &ldquo;verified case,&rdquo; and lining them up in the same column would invite misreading. The gap between the per-row prices of training data (at most $12.50) and the per-case price of evaluation cases ($50) is the gap the next section &mdash; the verification process &mdash; creates.</div>
+    </div>
+  </section>
+
+  <!-- ================= 7 ================= -->
+  <section id="process">
+    <div class="sec-head">
+      <div class="sec-num c2">7</div>
+      <div>
+        <div class="kicker">Details</div>
+        <h2>The six steps behind one evaluation case &mdash; why &ldquo;making&rdquo; is hard</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>An evaluation case is not finished when someone writes a text. The agent has to actually run, the error has to <strong>really happen</strong>, the repair has to be <strong>carried through to the end</strong>, and the result has to be <strong>checked</strong>. One case is a set of the following six steps.</p>
+      <div class="why-grid">
+        <div class="why">
+          <div class="n">1</div>
+          <h3>Scenario design</h3>
+          <p>Which error should the agent hit, under which conditions? Designed backwards from the failure patterns that occur in real work.</p>
+        </div>
+        <div class="why">
+          <div class="n">2</div>
+          <h3>Execution environment</h3>
+          <p>An environment where the agent and its tools can actually run, kept in a reproducible state.</p>
+        </div>
+        <div class="why">
+          <div class="n">3</div>
+          <h3>Reproducing the error</h3>
+          <p>Rate limits and lock conflicts are made to occur as real behavior, not on paper.</p>
+        </div>
+        <div class="why">
+          <div class="n">4</div>
+          <h3>Executing the repair</h3>
+          <p>Retries, resolving conflicts, switching to alternative procedures &mdash; the whole recovery process, carried through to the end.</p>
+        </div>
+        <div class="why">
+          <div class="n">5</div>
+          <h3>Verifying the final state</h3>
+          <p>Judging whether the task truly completed &mdash; or whether the repair was completed but the task itself failed.</p>
+        </div>
+        <div class="why">
+          <div class="n">6</div>
+          <h3>Classification and records</h3>
+          <p>Each case is classified against the definitions and recorded in a form that can be reproduced and re-measured later.</p>
+        </div>
+      </div>
+      <div class="lead-statement" style="margin-left:0;margin-right:0;max-width:none">In other words, the price of an evaluation case is not payment for text &mdash; it is payment for <strong>the reproduction-and-verification process</strong>. Data that skips this can be made cheaply, but it cannot be used for scoring.</div>
+    </div>
+  </section>
+
+  <!-- ================= 8 ================= -->
+  <section id="simulate">
+    <div class="sec-head">
+      <div class="sec-num c2">8</div>
+      <div>
+        <div class="kicker">Details &middot; Estimate</div>
+        <h2>Estimating the cost of building it yourself</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>You can estimate the labor cost of building evaluation cases in-house from scratch, moving the assumptions yourself. On the purchase side, we use the Evolution Package&rsquo;s actual price ($50 per case &asymp; &yen;8,100 per case) as the yardstick for an evaluation case.</p>
+      <div class="card">
+        <div class="sim-row" style="margin-top:0">
+          <label>Number of cases <output id="o-cases">50 cases</output></label>
+          <input type="range" id="i-cases" min="10" max="500" step="10" value="50" />
+        </div>
+        <div class="sim-row">
+          <label>Hours per case (all six steps) <output id="o-hours">3.0 hours</output></label>
+          <input type="range" id="i-hours" min="0.5" max="10" step="0.5" value="3" />
+        </div>
+        <div class="sim-row">
+          <label>Engineer&rsquo;s hourly rate <output id="o-rate">&yen;8,000</output></label>
+          <input type="range" id="i-rate" min="2000" max="30000" step="500" value="8000" />
+        </div>
+        <div class="stat-strip">
+          <div>
+            <div class="num" id="r-build">&yen;1,200,000</div>
+            <div class="lbl">Building in-house (labor only)</div>
+          </div>
+          <div>
+            <div class="num" id="r-hours">150 hours</div>
+            <div class="lbl">Total labor</div>
+          </div>
+          <div>
+            <div class="num" id="r-buy">&yen;405,000</div>
+            <div class="lbl">Buying instead (same number of cases)</div>
+          </div>
+        </div>
+      </div>
+      <div class="note-box"><b>Assumptions and scope.</b> This estimate models labor cost only. The defaults (50 cases / 3.0 hours per case / &yen;8,000 per hour) are examples &mdash; adjust them to your own situation. Not included: the cost of designing the classification definitions and the verification framework, maintaining the execution environment, and redoing failed attempts. In other words, <strong>the assumptions favor the in-house side</strong> &mdash; and even so, verified evaluation cases fall into the range where buying is cheaper. Estimate as of January 2027.</div>
+    </div>
+  </section>
+
+  <!-- ================= 9 ================= -->
+  <section id="record">
+    <div class="sec-head">
+      <div class="sec-num c3">9</div>
+      <div>
+        <div class="kicker">Details</div>
+        <h2>Verification record &mdash; numbers fixed in a re-measurable form</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>A cost argument only stands if the counts behind it hold up. We have made the classification definitions canonical (a single source of truth) and fixed the counts in a reproducible form.</p>
+      <div class="stat-strip four">
+        <div>
+          <div class="num">1,003<small> rows</small></div>
+          <div class="lbl">All rows of MCP 1K confirmed to be error-recovery trajectories</div>
+        </div>
+        <div>
+          <div class="num">231</div>
+          <div class="lbl">The core pool &mdash; cases recording the full recovery process &mdash; fixed count</div>
+        </div>
+        <div>
+          <div class="num">122</div>
+          <div class="lbl">Of these, rate-limit cases</div>
+        </div>
+        <div>
+          <div class="num">109</div>
+          <div class="lbl">Of these, lock-conflict cases. Zero duplicates</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3 style="font-size:16.5px;font-weight:800">Breakdown of the 231-case core pool</h3>
+        <p style="margin-top:6px;font-size:15px;color:var(--ink-2)">Fixed values after the classification codes were made canonical (December 27, 2026). From the roughly 245 candidates first estimated, cases judged out of scope on context (such as Git merge conflicts) were excluded, fixing the count at 231.</p>
+        <div class="split"><div class="a" style="width:52.8%"></div><div class="b" style="width:47.2%"></div></div>
+        <div class="split-lbl"><span>Rate limit: 122 cases (52.8%)</span><span>Lock conflict: 109 cases (47.2%)</span></div>
+        <ul class="dlist">
+          <li><b>Composition of the Evolution Package (50 cases)</b>: 40 cases drawn from the pool unchanged (rate 20 / lock 20) + 10 failure cases (40 generated candidates passed full inspection, and 10 were adopted from them as specified). The composition ratios are disclosed in the delivery manifest.</li>
+          <li><b>Re-verification</b>: Both the drawn and the generated cases were re-verified, and all passed. The SHA-256 hashes of the delivered files (JSONL) are recorded, so any later alteration can be checked.</li>
+          <li><b>A note on counting</b>: The 231 cases are not a &ldquo;success rate&rdquo; &mdash; they are <strong>the number of cases that record the full process</strong>, from the error occurring to the final verification of recovery.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 10 ================= -->
+  <section id="ecosystem">
+    <div class="sec-head">
+      <div class="sec-num c1">10</div>
+      <div>
+        <div class="kicker">Supporting pieces</div>
+        <h2>The &ldquo;Hirume&rdquo; evaluation API, and the credit-forward design</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="status-list">
+        <div class="status">
+          <span class="badge done">Eval API</span>
+          <div>
+            <h3>Hirume</h3>
+            <p>An evaluation API that returns only scores and failure classifications. The gold data behind the judgments is not published; only the measuring mechanism is offered. The free tier allows up to 100 calls per month. It can be used to check before purchasing a dataset, and for ongoing measurement afterwards.</p>
+          </div>
+        </div>
+        <div class="status">
+          <span class="badge now">Credit rule</span>
+          <div>
+            <h3>Entry fees are never wasted</h3>
+            <p>Both the $990 pilot and the $2,500 Evolution Package are designed so that, if you later move up to the full set or full adoption, the amount is credited toward that quotation. The cost of trying and the cost of buying are not separate, so stepping up in stages does not inflate the total.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <p>As a public record, the datasets&rsquo; cumulative downloads on Hugging Face have reached 1,440 (measured on December 31, 2026). The storefronts (Gumroad / Hugging Face / GitHub) are maintained as an always-open showcase, while individual evaluations start from the pilot &mdash; a two-layer structure.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 11 ================= -->
+  <section id="summary">
+    <div class="sec-head">
+      <div class="sec-num gold">11</div>
+      <div>
+        <div class="kicker">Summary</div>
+        <h2>Our recommendations</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="why-grid" style="grid-template-columns:1fr">
+        <div class="why">
+          <div class="n">1</div>
+          <h3>Change the yardstick to &ldquo;price per verified case&rdquo;</h3>
+          <p>When comparing data procurement, use &ldquo;what one verified case costs&rdquo; as the standard, not the per-row price. The cost of preparing and verifying unverified data always lands on the buyer.</p>
+        </div>
+        <div class="why">
+          <div class="n">2</div>
+          <h3>For evaluation data, procuring beats building</h3>
+          <p>An evaluation case is mostly the reproduction&ndash;repair&ndash;verification process, and in-house labor costs far exceed the purchase price (see the estimate in Section 8). It is more rational to concentrate your own engineering hours on designing tasks specific to your company.</p>
+        </div>
+        <div class="why">
+          <div class="n">3</div>
+          <h3>Verify in stages, from the entry points</h3>
+          <p>Look inside with the Starter ($49), check the effect on your own tasks with the pilot ($990), and only then move to full adoption. Because the entry fees are credited forward, stepping through the stages carries no disadvantage in the total.</p>
+        </div>
+        <div class="why">
+          <div class="n">4</div>
+          <h3>Measure real-world resilience with failure cases included</h3>
+          <p>The difference between agents shows when errors occur. By measuring with cases that record the full recovery process (the 231-case core pool), you can evaluate real-world resilience before adoption.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CLOSING ================= -->
+  <section>
+    <div class="closing">
+      <h2>For the full picture, see the summary briefing</h2>
+      <p>From the textbook for the fundamentals of work (TUKUYOMI) to the textbook for a fully-fledged worker (NextGen) and the textbook for managing work (AOSTS) &mdash; the whole picture of our teaching materials, and where each one stands, is gathered in the summary briefing.</p>
+      <a class="big-link" href="https://springofwindslabs.github.io/springofwinds-datasets/">Read the summary briefing &rarr;</a>
+      <p class="contact-line">Japanese version: <a href="cost-ja.html">生成データのコスパ提言（日本語版）</a></p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="logo">Spring <span>of</span> Winds Labs</div>
+    <p>The cost-performance case for generated data (English edition &middot; public version) &mdash; January 2027</p>
+    <p class="basis">The prices shown on the storefront (Gumroad) are authoritative; the prices on this page are the storefront prices as of January 2027. Yen figures are approximate, converted at $1 = &yen;162, based on the actual rate for the Evolution Package ($2,500 &asymp; &yen;405,000). Per-row prices are reference values computed as price &divide; rows. Counts and breakdowns are the fixed values from the canonical classification codes of December 27, 2026; the cumulative Hugging Face download count (1,440) was measured on December 31, 2026. The in-house construction estimate is a model with stated assumptions (labor hours and hourly rate), not an actual result.</p>
+  </footer>
+
+</div>
+<script>
+(function () {
+  var c = document.getElementById('i-cases'),
+      h = document.getElementById('i-hours'),
+      r = document.getElementById('i-rate');
+  if (!c || !h || !r) return;
+  function f(n) { return Math.round(n).toLocaleString('en-US'); }
+  function upd() {
+    var cv = +c.value, hv = +h.value, rv = +r.value, th = cv * hv;
+    document.getElementById('o-cases').textContent = cv + ' cases';
+    document.getElementById('o-hours').textContent = hv.toFixed(1) + ' hours';
+    document.getElementById('o-rate').textContent = '\u00a5' + f(rv);
+    document.getElementById('r-build').textContent = '\u00a5' + f(cv * hv * rv);
+    document.getElementById('r-hours').textContent = (th % 1 ? th.toFixed(1) : f(th)) + ' hours';
+    document.getElementById('r-buy').textContent = '\u00a5' + f(cv * 8100);
+  }
+  [c, h, r].forEach(function (el) { el.addEventListener('input', upd); });
+  upd();
+})();
+</script>
+</body>
+</html>
