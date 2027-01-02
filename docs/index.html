@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -150,6 +150,11 @@
   details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0}
   summary{cursor:pointer;font-weight:600}
   code{font-family:var(--mono);background:var(--bg-soft);padding:1px 6px;border-radius:4px;font-size:.9em}
+  .cost-banner{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;background:linear-gradient(90deg,#c53030 0%,#9b2c2c 100%);color:#fff;text-decoration:none;padding:20px 24px;border-radius:8px}
+  .cost-banner .cb-title{font-weight:700;font-size:1.15rem}
+  .cost-banner .cb-sub{opacity:.92;font-size:.95rem}
+  .cost-banner .cb-arrow{margin-left:auto;font-size:1.3rem;font-weight:700}
+  .cost-banner:hover{filter:brightness(1.07)}
   footer{padding:32px 0 56px;color:var(--sub);font-size:.88rem}
   .ok{color:var(--ok);font-weight:600}
   @media (max-width:600px){h1{font-size:1.8rem}}
@@ -182,6 +187,15 @@
     <div class="figure-slot"><img src="assets/media-generation-portfolio-hero-0-ce021c02-d6bc-4799-b481-c9cc69b621bc.webp" alt="Spring of Winds Labs — verifiable agent training data" loading="eager"></div>
   </div>
 </header>
+
+<!-- Cost-performance banner -->
+<div class="wrap" style="margin-top:24px">
+  <a class="cost-banner" href="cost-en.html">
+    <span class="cb-title">Cost-performance proposal</span>
+    <span class="cb-sub">What it costs to build data like this in-house, set against our prices.</span>
+    <span class="cb-arrow" aria-hidden="true">&rarr;</span>
+  </a>
+</div>
 
 <!-- 2. Proof strip -->
 <section id="proof">
@@ -432,7 +446,7 @@
     <a href="evidence.html">Evidence</a> ·
     <a href="pilot-report.html">Pilot report</a> ·
     <a href="cost-en.html">Cost-performance proposal</a> ·
-    <a href="mailto:springofwinds-labs@muse.ai">springofwinds-labs@muse.ai</a
+    <a href="mailto:springofwinds-labs@muse.ai">springofwinds-labs@muse.ai</a>
   </div>
 </footer>
 
