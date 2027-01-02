@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>生成データのコスパ提言 | Spring of Winds Labs</title>
+<meta name="description" content="AIの教科書（TUKUYOMI）の価格の根拠を、「検証済みの1件がいくらか」という物差しで示す提言資料。自社で一から作る場合との比較試算つき。" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3F1FA;
+    --paper:#FFFFFF;
+    --ink:#211D33;
+    --ink-2:#4C4664;
+    --ink-3:#8B84A3;
+    --line:#DDD8EE;
+    --indigo:#3D348B;
+    --indigo-bg:#ECEAF8;
+    --g1:#2563C9; --g1-bg:#EAF2FE;
+    --g2:#1F8A4C; --g2-bg:#E8F7EC;
+    --g3:#6C5CE7; --g3-bg:#EFEDFF;
+    --teal:#0E8C7F; --teal-bg:#E6F6F3;
+    --amber:#B97A00; --amber-bg:#FFF6DE;
+    --rose:#D64570; --rose-bg:#FDEEF3;
+    --gold:#E9A13B;
+    --radius:20px;
+    --shadow:0 10px 30px rgba(61,52,139,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131420;
+      --paper:#1E2030;
+      --ink:#EDEBF7;
+      --ink-2:#B9B4D0;
+      --ink-3:#8B84A3;
+      --line:#333550;
+      --indigo:#A79DFF;
+      --indigo-bg:#2A2A4A;
+      --g1:#7FA8F0; --g1-bg:#232C47;
+      --g2:#5FC98A; --g2-bg:#1E3A2B;
+      --g3:#B3A8FF; --g3-bg:#2C2750;
+      --teal:#4CC2B4; --teal-bg:#1C3532;
+      --amber:#E5B85C; --amber-bg:#3A311C;
+      --rose:#F08CAE; --rose-bg:#3D2430;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans JP", system-ui, sans-serif;
+    font-size:17px;
+    line-height:1.85;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],a.chip{min-height:44px}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px 56px}
+  h1,h2,h3{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;line-height:1.35;margin:0;word-break:keep-all;overflow-wrap:break-word}
+  p{margin:0}
+  .small{font-size:14px;color:var(--ink-3);line-height:1.7}
+  code{font-family:ui-monospace,Menlo,monospace}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    margin:0 -20px;
+    padding:38px 20px 0;
+    background:
+      radial-gradient(560px 260px at 10% -40px, var(--g1-bg) 0%, transparent 60%),
+      radial-gradient(520px 280px at 55% -60px, var(--g2-bg) 0%, transparent 60%),
+      radial-gradient(520px 280px at 95% -30px, var(--g3-bg) 0%, transparent 60%),
+      linear-gradient(180deg, var(--indigo-bg) 0%, var(--bg) 94%);
+    text-align:center;
+  }
+  .hero-inner{max-width:920px;margin:0 auto}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+    background:var(--paper);border:1.5px solid var(--line);
+    border-radius:999px;padding:7px 16px;
+    font-size:14px;font-weight:700;color:var(--indigo);
+    box-shadow:0 2px 10px rgba(61,52,139,.08);
+  }
+  .pill i{width:9px;height:9px;border-radius:50%;background:var(--gold);display:inline-block;flex:none}
+  .pill .pseg{white-space:nowrap}
+  .pill .pseg.dot{display:inline-flex;align-items:center;gap:8px}
+  @media(max-width:480px){.pill{font-size:13px;padding:6px 14px}}
+  .hero .lead .ph,.hero .sub .u,.hero .en .u{display:inline-block}
+  .hero .lead,.hero .sub{line-break:strict}
+  .hero h1{
+    margin-top:20px;
+    font-size:clamp(30px,6.8vw,50px);
+    font-weight:800;letter-spacing:.02em;line-height:1.25;
+  }
+  .hero h1 .accent{color:var(--g3)}
+  .hero .en{margin-top:8px;font-size:12.5px;letter-spacing:.14em;color:var(--ink-3);font-weight:500}
+  .hero .lead{
+    margin:20px auto 0;max-width:680px;
+    font-family:"M PLUS Rounded 1c",sans-serif;
+    font-size:clamp(20px,4.4vw,27px);font-weight:800;line-height:1.55;
+  }
+  .hero .lead em{font-style:normal;background:linear-gradient(transparent 62%, var(--amber-bg) 62%);padding:0 2px}
+  .hero .sub{margin:14px auto 0;max-width:640px;font-size:16.5px;color:var(--ink-2)}
+  .toc{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    margin:28px auto 6px;max-width:760px;
+  }
+  .toc a{
+    display:inline-flex;align-items:center;min-height:44px;
+    background:var(--paper);border:1.5px solid var(--line);border-radius:999px;
+    padding:8px 16px;font-size:14.5px;font-weight:700;color:var(--ink);
+    text-decoration:none;
+  }
+  .toc a b{margin-right:6px}
+  .toc a.c1 b{color:var(--g1)} .toc a.c2 b{color:var(--g2)}
+  .toc a.c3 b{color:var(--g3)} .toc a.cb b{color:var(--gold)}
+
+  /* ---------- SECTIONS ---------- */
+  section{margin-top:60px}
+  .sec-head{display:flex;gap:14px;align-items:flex-start}
+  .sec-num{
+    flex:none;width:44px;height:44px;border-radius:14px;
+    display:grid;place-items:center;
+    font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:20px;color:#fff;
+    background:var(--indigo);
+  }
+  .sec-num.c1{background:var(--g1)} .sec-num.c2{background:var(--g2)} .sec-num.c3{background:var(--g3)}
+  .sec-num.gold{background:var(--gold);color:#3A2A00}
+  @media (prefers-color-scheme: dark){ .sec-num{color:#14121F} .sec-num.gold{color:#3A2A00} }
+  .sec-head h2{font-size:clamp(23px,5vw,30px);font-weight:800;padding-top:4px}
+  .sec-head .kicker{font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--ink-3)}
+  .sec-body{margin-top:16px}
+  .card{
+    background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:22px;
+  }
+  .card + .card{margin-top:14px}
+  .note-box{
+    margin-top:16px;background:var(--amber-bg);border:1.5px dashed var(--gold);border-radius:16px;
+    padding:16px 18px;font-size:16px;
+  }
+  .note-box b{color:var(--amber)}
+
+  /* two kinds of data */
+  .tracks{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+  @media(min-width:640px){.tracks{grid-template-columns:1fr 1fr}}
+  .track{background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:22px;position:relative;overflow:hidden}
+  .track::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c,#ccc)}
+  .track h3{font-size:18.5px;font-weight:800;line-height:1.4}
+  .track .meta{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+  .track .desc{margin-top:12px;font-size:15.5px;color:var(--ink-2)}
+
+  /* why grid */
+  .why-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+  @media(min-width:640px){.why-grid{grid-template-columns:1fr 1fr 1fr}}
+  .why{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:20px}
+  .why .n{font-family:"M PLUS Rounded 1c",sans-serif;font-size:26px;font-weight:800;color:var(--g3)}
+  .why h3{font-size:17px;font-weight:800;margin-top:4px}
+  .why p{font-size:14.5px;color:var(--ink-2);margin-top:6px;line-height:1.75}
+
+  /* stat strip */
+  .stat-strip{
+    margin-top:16px;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;
+    padding:20px;display:grid;grid-template-columns:1fr;gap:16px;text-align:center;
+  }
+  @media(min-width:640px){.stat-strip{grid-template-columns:repeat(3,1fr)}}
+  .stat-strip.four{grid-template-columns:1fr}
+  @media(min-width:640px){.stat-strip.four{grid-template-columns:1fr 1fr}}
+  @media(min-width:900px){.stat-strip.four{grid-template-columns:repeat(4,1fr)}}
+  .stat-strip .num{font-family:"M PLUS Rounded 1c",sans-serif;font-size:30px;font-weight:800;line-height:1.2}
+  .stat-strip .num small{font-size:.55em;font-weight:800}
+  .stat-strip .lbl{font-size:13.5px;color:var(--ink-2);font-weight:500;margin-top:4px;line-height:1.6}
+
+  /* lead statement */
+  .lead-statement{
+    margin:22px auto 0;max-width:720px;
+    background:var(--paper);border:1.5px solid var(--indigo);border-radius:18px;
+    padding:18px 20px;
+    font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;
+    font-size:clamp(17px,3.8vw,21px);line-height:1.65;color:var(--ink);
+    box-shadow:var(--shadow);
+  }
+  .lead-statement strong{color:var(--indigo)}
+
+  /* price ladder */
+  .flow-line{
+    margin-top:16px;text-align:center;
+    font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:17px;
+  }
+  .flow-line span{color:var(--indigo);margin:0 6px}
+  .ladder{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+  @media(min-width:640px){.ladder{grid-template-columns:1fr 1fr}}
+  .tier{border-radius:18px;padding:20px;border:1.5px solid var(--line);background:var(--paper);position:relative;overflow:hidden}
+  .tier::before{content:"";position:absolute;left:0;top:0;right:0;height:6px;background:var(--c,var(--indigo))}
+  .tier .amt{font-family:"M PLUS Rounded 1c",sans-serif;font-size:30px;font-weight:800;line-height:1.2;margin-top:4px}
+  .tier .amt small{font-size:.5em;font-weight:800;color:var(--ink-3)}
+  .tier h3{font-size:17px;font-weight:800;margin-top:4px}
+  .tier h3 .en-name{display:block;font-size:12.5px;color:var(--ink-3);font-weight:700;letter-spacing:.04em}
+  .tier p{font-size:14.5px;color:var(--ink-2);margin-top:6px;line-height:1.75}
+  .tier .yen{margin-top:10px;font-size:13.5px;font-weight:700;border-radius:10px;padding:8px 10px;background:var(--bg)}
+
+  /* Q&A */
+  .qa h3{font-size:17px;font-weight:800;line-height:1.5}
+  .qa h3 .qb{
+    display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;
+    background:var(--rose);color:#fff;font-size:15px;font-weight:800;margin-right:8px;vertical-align:2px;
+    font-family:"M PLUS Rounded 1c",sans-serif;
+  }
+  .qa p{margin-top:8px;font-size:15.5px;color:var(--ink-2);line-height:1.8}
+
+  /* unit price table */
+  .ability-wrap{margin-top:16px;background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:10px;overflow:hidden}
+  table.ability-table{width:100%;border-collapse:collapse;font-size:15px}
+  table.ability-table th,table.ability-table td{padding:13px 12px;text-align:left;border-top:1px solid var(--line);vertical-align:top;line-height:1.7}
+  table.ability-table thead th{border-top:none;font-family:"M PLUS Rounded 1c",sans-serif;font-size:16px}
+  table.ability-table tbody th{font-weight:700;font-size:14.5px;min-width:180px}
+  table.ability-table tbody th .en-name{display:block;font-size:12.5px;color:var(--ink-3);font-weight:500}
+  table.ability-table td{color:var(--ink-2)}
+  table.ability-table td.amt{font-weight:700;color:var(--ink);white-space:nowrap}
+  @media(max-width:640px){
+    table.ability-table,table.ability-table tbody,table.ability-table tr,table.ability-table td{display:block;width:100%}
+    table.ability-table thead{display:none}
+    table.ability-table tr{border-top:1.5px solid var(--line);padding:6px 0}
+    table.ability-table tr:first-child{border-top:none}
+    table.ability-table tbody th{display:block;border-top:none;padding:8px 12px 0;min-width:0}
+    table.ability-table td{border-top:none;padding:4px 12px 10px}
+  }
+
+  /* bar chart */
+  .bars{margin-top:16px;background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:20px}
+  .bars h3{font-size:16.5px;font-weight:800}
+  .bars .unit{font-size:13px;color:var(--ink-3);margin-top:2px}
+  .bar-group{margin-top:16px}
+  .bar-group .gname{font-size:14px;font-weight:700}
+  .bar-group .gname span{font-size:12px;color:var(--ink-3);font-weight:500;margin-left:6px}
+  .bar-row{display:grid;grid-template-columns:64px 1fr 56px;gap:10px;align-items:center;margin-top:6px}
+  .bar-row .tk{font-size:12.5px;font-weight:800;color:var(--ink-2)}
+  .bar-track{background:var(--bg);border-radius:8px;height:18px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:8px;background:var(--g1)}
+  .bar-fill.k2{background:var(--g2)}
+  .bar-row .val{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:15px;text-align:right}
+  .bars .legend{display:flex;gap:18px;margin-top:14px;font-size:13px;color:var(--ink-2);font-weight:700}
+  .bars .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+
+  /* split bar */
+  .split{display:flex;height:26px;border-radius:999px;overflow:hidden;margin-top:12px}
+  .split .a{background:var(--g1)}
+  .split .b{background:var(--g2)}
+  .split-lbl{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700;margin-top:8px;flex-wrap:wrap}
+
+  /* detail list */
+  .dlist{margin:16px 0 0;padding:0;list-style:none}
+  .dlist li{padding:12px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.8}
+  .dlist li:first-child{border-top:none}
+  .dlist li b{color:var(--ink)}
+
+  /* simulator */
+  .sim-row{margin-top:18px}
+  .sim-row label{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;gap:12px}
+  .sim-row label output{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:19px;color:var(--indigo)}
+  .sim-row input[type="range"]{width:100%;margin-top:8px;accent-color:var(--indigo);min-height:32px}
+
+  /* status cards */
+  .status-list{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+  @media(min-width:640px){.status-list{grid-template-columns:1fr 1fr}}
+  .status{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+  .badge{flex:none;font-size:13px;font-weight:800;border-radius:999px;padding:5px 13px;margin-top:2px;white-space:nowrap}
+  .badge.done{background:var(--teal);color:#fff}
+  .badge.now{background:var(--gold);color:#3A2A00}
+  .badge.todo{background:var(--indigo-bg);color:var(--ink-2)}
+  .status h3{font-size:16.5px;font-weight:800}
+  .status p{font-size:14.5px;color:var(--ink-2);margin-top:2px;line-height:1.7}
+
+  /* closing */
+  .closing{
+    background:linear-gradient(160deg, var(--indigo-bg), var(--paper) 75%);
+    border:1.5px solid var(--line);border-radius:24px;padding:26px 22px;text-align:center;
+  }
+  .closing h2{font-size:clamp(21px,4.6vw,27px);font-weight:800}
+  .closing p{margin-top:10px;color:var(--ink-2);font-size:16px;max-width:620px;margin-left:auto;margin-right:auto}
+  .closing .big-link{
+    display:inline-flex;align-items:center;min-height:48px;margin-top:16px;
+    background:var(--indigo);color:#fff;font-weight:800;font-size:16px;
+    border-radius:999px;padding:10px 22px;text-decoration:none;
+    font-family:"M PLUS Rounded 1c",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){ .closing .big-link{color:#14121F} }
+
+  footer{
+    margin-top:56px;text-align:center;
+    border-top:1.5px solid var(--line);padding-top:28px;
+  }
+  footer .logo{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:20px;letter-spacing:.02em}
+  footer .logo span{color:var(--g3)}
+  footer p{font-size:14px;color:var(--ink-3);margin-top:6px}
+  footer .basis{max-width:760px;margin:14px auto 0;text-align:left;font-size:13px;color:var(--ink-3);line-height:1.8}
+
+  /* language link */
+  .lang-bar{text-align:right;padding-top:14px}
+  .lang-bar a{
+    display:inline-flex;align-items:center;min-height:44px;
+    font-size:14px;font-weight:700;color:var(--indigo);text-decoration:none;
+  }
+  .lang-bar a:hover{text-decoration:underline}
+  .contact-line{margin-top:14px;font-size:15px;color:var(--ink-2)}
+  .contact-line a{color:var(--indigo);font-weight:700;overflow-wrap:anywhere}
+
+
+  /* ---------- MOBILE AXIS FIX (2027-01-01) ---------- */
+  h1,h2,h3,.lead-statement,.flow-line,.closing h2{text-wrap:balance}
+  p,.track .desc,.why p,.tier p,.qa p,.status p,.closing p{text-wrap:pretty}
+  @media(max-width:640px){
+    h1,h2,h3{word-break:normal}
+    .hero .sub .u{display:inline}
+    .hero{padding-top:30px}
+    .hero h1{letter-spacing:0}
+    .lead-statement{padding:16px;font-size:16.5px}
+    .bar-row{grid-template-columns:44px 1fr 48px;gap:8px}
+    .bar-row .val{font-size:14px}
+    .split-lbl{font-size:12.5px}
+    .sim-row label{flex-wrap:wrap}
+    .sim-row label output{margin-left:auto}
+    .stat-strip .num{font-size:27px}
+    .tier .amt{font-size:27px}
+    table.ability-table td.amt{font-size:16px}
+    .closing{padding:22px 16px}
+    .card{padding:18px 16px}
+    .track,.why,.tier,.status{padding:18px 16px}
+    .sec-head h2{padding-top:6px}
+  }
+  @media print{
+    body{background:#fff;font-size:15px}
+    .hero{background:#fff}
+    .toc,.sim-row input{display:none}
+    section{margin-top:36px}
+    .track,.card,.status,.why,.tier{break-inside:avoid}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="lang-bar"><a href="cost-en.html">English version →</a></div>
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="pill"><i></i><span class="pseg">Spring of Winds Labs</span><span class="pseg dot"><i></i>提言資料 ・ 日本語版</span><span class="pseg dot"><i></i>2027年1月</span></span>
+      <h1>生成データは、<span class="accent">なぜこの価格</span>なのか</h1>
+      <p class="en">WHY OUR DATASETS COST WHAT THEY COST</p>
+      <p class="lead">「AIの教科書（TUKUYOMI）」の<em>コストパフォーマンス提言</em></p>
+      <p class="sub">AIに教えるためのデータ（生成データ）は、行数だけでは値段を比べられません。本資料は、当ラボのデータセットについて、<span class="u">「検証済みの1件がいくらか」</span>という物差しで価格の根拠を示し、自社で一から作る場合との比較まで含めて提言するものです。</p>
+      <div class="lead-statement">結論 ― データの値段は<strong>「何行あるか」</strong>ではなく、<strong>「そのまま採点・学習に使える状態まで検証されているか」</strong>で決まります。当ラボの評価ケースは1件あたり <strong>$50（約¥8,150）</strong>。これは、エラーを実際に踏ませ、直し、直ったことを確かめるまでの全工程を含む価格です。</div>
+      <nav class="toc">
+        <a class="c1" href="#ladder"><b>◆</b>価格の階段</a>
+        <a class="c1" href="#unit"><b>◆</b>製品別単価表</a>
+        <a class="c2" href="#process"><b>◆</b>評価ケースの工程</a>
+        <a class="c2" href="#simulate"><b>◆</b>自前構築の試算</a>
+        <a class="c3" href="#record"><b>◆</b>検証の実績</a>
+        <a class="cb" href="#summary"><b>◆</b>提言まとめ</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= 1 ================= -->
+  <section id="about">
+    <div class="sec-head">
+      <div class="sec-num c1">1</div>
+      <div>
+        <div class="kicker">生成データとは</div>
+        <h2>生成データとは何か ― 「AIの教科書」という考え方</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>AI（とくに、道具を使って仕事を進める「エージェント型AI」）を賢くするには、人間と同じで<strong>教材</strong>が必要です。当ラボのデータセット「AIの教科書」は、その教材を集めたものです。中身は大きく2種類に分かれます。</p>
+      <div class="tracks">
+        <div class="track" style="--c:var(--g1)">
+          <h3>訓練データ</h3>
+          <div class="meta">練習問題集</div>
+          <p class="desc">AIに解き方を覚えさせるためのデータです。「こういう依頼が来たら、こういう手順で道具を使う」という実例を大量に収録します。量が効く世界なので、1行あたりの単価は比較的安くなります。</p>
+        </div>
+        <div class="track" style="--c:var(--g3)">
+          <h3>評価データ</h3>
+          <div class="meta">模試（もぎしけん）</div>
+          <p class="desc">AIの実力を測るためのデータです。「この問題に、正しく対応できたか」を判定できる形で作る必要があり、1件ごとに正解の確認（検証）が欠かせません。量より正確さが効く世界です。</p>
+        </div>
+      </div>
+      <div class="note-box">この2つは、どちらも「1行いくら」で並べて比べることができません。練習問題は<strong>数を揃えるコスト</strong>、模試は<strong>1件ごとに「正しく採点できるか」を確かめるコスト</strong>が本体だからです。</div>
+    </div>
+  </section>
+
+  <!-- ================= 2 ================= -->
+  <section id="why">
+    <div class="sec-head">
+      <div class="sec-num c3">2</div>
+      <div>
+        <div class="kicker">行単価の落とし穴</div>
+        <h2>「1行○円」で比べると、なぜ間違えるのか</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>データの値段を考えるとき、つい行単価に目が行きます。でも、行単価だけでは見えないものが3つあります。</p>
+      <div class="why-grid">
+        <div class="why">
+          <div class="n">一</div>
+          <h3>検証されているか</h3>
+          <p>そのデータが本当に正しいか、誰かが確かめたかどうか。未検証のデータは、AIに間違いを教えたり、間違った採点をする原因になります。検証には1件ごとの手間がかかります。</p>
+        </div>
+        <div class="why">
+          <div class="n">二</div>
+          <h3>「失敗」が入っているか</h3>
+          <p>実務で困るのは、AIが順調なときではなく、エラーが出たときです。通信制限や処理の競合といった失敗と、そこからの立て直しまで収録したデータは、わざわざ失敗を再現しないと作れません。</p>
+        </div>
+        <div class="why">
+          <div class="n">三</div>
+          <h3>すぐ使える形か</h3>
+          <p>形式の整備、分類の定義づけ、重複の除去まで済んでいるか。ここが済んでいないデータは、買った後に自社で整える工数が発生し、結局は総コストが膨らみます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section id="ladder">
+    <div class="sec-head">
+      <div class="sec-num c1">3</div>
+      <div>
+        <div class="kicker">価格の階段</div>
+        <h2>価格の階段 ― 小さく試して、大きく使う</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>当ラボの価格は、いきなり大きな買い物をさせる形にはなっていません。入口の費用（パイロット／Evolution Package）は、後日フルセットへ進む場合に、その見積もりへ充当される設計です。</p>
+      <p class="flow-line">試す<span>→</span>自社の仕事で確かめる<span>→</span>必要なら本格導入</p>
+      <div class="ladder">
+        <div class="tier" style="--c:var(--indigo)">
+          <div class="amt">$49</div>
+          <h3>スターター<span class="en-name">Starter 250</span></h3>
+          <p>MCPの1K版（1,003行）から無作為（ランダム）に抽出した250行。社内の評価・検証だけに使える評価ライセンスで、代金は1K版へ進むときに全額を充当します。</p>
+          <div class="yen">約¥8,000</div>
+        </div>
+        <div class="tier" style="--c:var(--g1)">
+          <div class="amt">$990</div>
+          <h3>パイロット<span class="en-name">パイロット評価</span></h3>
+          <p>買い手自身のタスクで当方が評価を実施するサービス（データの販売ではありません）。本格導入の判断材料になります。代金は、60日以内の1K移行で全額、60日を超えた場合は50％を充当します。</p>
+          <div class="yen">約¥160,000</div>
+        </div>
+        <div class="tier" style="--c:var(--gold)">
+          <div class="amt">$2,500</div>
+          <h3>評価ケース集<span class="en-name">Evolution Package（50件）</span></h3>
+          <p>エラー回復の検証済みケース50件。1件あたり $50。後日231件フルセットへ進む場合、見積もりへ充当されます。</p>
+          <div class="yen">約¥407,000</div>
+        </div>
+        <div class="tier" style="--c:var(--g1)">
+          <div class="amt">$6,400<small>〜</small></div>
+          <h3>1K ティア<span class="en-name">製品データセット（各1,000行規模）</span></h3>
+          <p>MCPエージェント軌跡／Function Calling（英・日）／規制対応CoT の4製品。製品により $6,400〜$12,500。</p>
+          <div class="yen">約¥104万〜¥204万</div>
+        </div>
+        <div class="tier" style="--c:var(--g2)">
+          <div class="amt">$11,400<small>〜</small></div>
+          <h3>2K ティア<span class="en-name">製品データセット（合計3,300行規模）</span></h3>
+          <p>1K版とは別ロットの大規模版で、合計約3,300行（1K版とは内容が異なります）。行単価は1K版より下がります（第6節の単価表参照）。</p>
+          <div class="yen">約¥186万〜¥367万</div>
+        </div>
+      </div>
+      <p class="small" style="margin-top:14px">円換算は2027年1月1日現在のレート（1ドル＝162.97円）による概算です。</p>
+    </div>
+  </section>
+
+  <!-- ================= 4 ================= -->
+  <section id="evolution">
+    <div class="sec-head">
+      <div class="sec-num gold">4</div>
+      <div>
+        <div class="kicker">例で見る</div>
+        <h2>Evolution Package 50件・$2,500 の中身</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>「50件で約40万円は高いのでは？」という疑問への答えは、このパッケージの中身にあります。50件は、思いつきで並べた50件ではありません。</p>
+      <div class="stat-strip four">
+        <div>
+          <div class="num">231<small>件</small></div>
+          <div class="lbl">検証済みケースの母集団（プール）。エラー回復の型を全件分類し、件数を確定済み</div>
+        </div>
+        <div>
+          <div class="num">40<small>件</small></div>
+          <div class="lbl">プールから無改変で切り出した分（通信制限20件／処理競合20件）</div>
+        </div>
+        <div>
+          <div class="num">10<small>件</small></div>
+          <div class="lbl">「直せたがタスクは失敗した」ケース。仕様に沿って新規生成し、候補全件の検査を通した分</div>
+        </div>
+        <div>
+          <div class="num">$50<small>/件</small></div>
+          <div class="lbl">1件あたりの価格。全工程（再現→是正→最終検証→分類）の検証込み</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <p>ポイントは<strong>「選抜」と「検証」</strong>です。この価格で買っていただいているのは、50件という数字そのものではなく、231件の検証済みプールという蓄積と、1件ごとに「エラーを踏む → 直す → 直ったことを確かめる」を通す検証の仕組みです。自社で同じ50件を一から作る場合の工数は、第8節の試算で示します。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 5 ================= -->
+  <section id="faq">
+    <div class="sec-head">
+      <div class="sec-num c3">5</div>
+      <div>
+        <div class="kicker">Q &amp; A</div>
+        <h2>よくある誤解</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="card qa">
+        <h3><span class="qb">Q</span>行単価で見ると、他より高くないですか？</h3>
+        <p>訓練データ同士なら行単価の比較も意味がありますが、評価ケースは土俵が違います。模試の問題1問と、練習問題1問の値段が違うのと同じです。評価ケースは「そのまま採点に使えるか」で買われるもので、当ラボの $50/件 は、検証込みの評価ケースとしての設定です。</p>
+      </div>
+      <div class="card qa">
+        <h3><span class="qb">Q</span>自社で作れば安く済むのでは？</h3>
+        <p>1件の評価ケースを作るには、エラーを実際に発生させる環境、是正手順の実行、最終状態の検証、分類の定義づけまでが必要です。エンジニアの人件費だけで見ても、50件分を自前で揃えると本パッケージの価格を大きく上回るのが普通です（前提を置いた試算は第8節にあります）。</p>
+      </div>
+      <div class="card qa">
+        <h3><span class="qb">Q</span>安いデータを大量に買うほうが得では？</h3>
+        <p>学習の「量」が必要な場面では、その選択も正解です。ただし評価に使うデータが未検証だと、「AIが良くなったのか悪くなったのか」が測れません。測れない改善は、投資判断ができません。用途で使い分けるのが結論です。</p>
+      </div>
+      <div class="card qa">
+        <h3><span class="qb">Q</span>いきなり大きな金額を払うのが不安です</h3>
+        <p>そのための階段設計です。$49 のスターターで中身を見て、$990 のパイロットで自社のタスクそのもので確かめてから、本格導入を判断できます。入口の費用は上位の見積もりへ充当されるので、二重払いにはなりません。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6 ================= -->
+  <section id="unit">
+    <div class="sec-head">
+      <div class="sec-num c1">6</div>
+      <div>
+        <div class="kicker">詳細版</div>
+        <h2>製品別単価表</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>価格は Gumroad 表示が正です。行単価は価格÷行数で算出した参考値です。2Kティアは1K版とは別ロットの大規模版で、行単価は総行数（約3,300行）で割り戻した値です。</p>
+      <div class="ability-wrap">
+        <table class="ability-table">
+          <thead>
+            <tr><th>製品</th><th>規模</th><th>価格（USD）</th><th>円換算（概算）</th><th>行単価</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Starter 250<span class="en-name">スターター</span></th>
+              <td>250行</td><td class="amt">$49</td><td>約¥8,000</td><td>$0.20</td>
+            </tr>
+            <tr>
+              <th>Function Calling（英語）<span class="en-name">Function Calling EN</span></th>
+              <td>1K（1,000行）</td><td class="amt">$6,400</td><td>約¥104万</td><td>$6.40</td>
+            </tr>
+            <tr>
+              <th>MCP Agent Trajectory<span class="en-name">MCPエージェント軌跡</span></th>
+              <td>1K（1,003行）</td><td class="amt">$7,300</td><td>約¥119万</td><td>$7.28</td>
+            </tr>
+            <tr>
+              <th>Function Calling（日本語）<span class="en-name">Function Calling JA</span></th>
+              <td>1K（1,000行）</td><td class="amt">$8,500</td><td>約¥139万</td><td>$8.50</td>
+            </tr>
+            <tr>
+              <th>Regulatory Compliance CoT<span class="en-name">規制対応・推論過程</span></th>
+              <td>1K（1,000行）</td><td class="amt">$12,500</td><td>約¥204万</td><td>$12.50</td>
+            </tr>
+            <tr>
+              <th>Function Calling（英語）<span class="en-name">Function Calling EN</span></th>
+              <td>2K（合計3,300行）</td><td class="amt">$11,400</td><td>約¥186万</td><td>$3.45</td>
+            </tr>
+            <tr>
+              <th>MCP Agent Trajectory<span class="en-name">MCPエージェント軌跡</span></th>
+              <td>2K（合計3,303行）</td><td class="amt">$13,200</td><td>約¥215万</td><td>$4.00</td>
+            </tr>
+            <tr>
+              <th>Function Calling（日本語）<span class="en-name">Function Calling JA</span></th>
+              <td>2K（合計3,300行）</td><td class="amt">$15,300</td><td>約¥249万</td><td>$4.64</td>
+            </tr>
+            <tr>
+              <th>Regulatory Compliance CoT<span class="en-name">規制対応・推論過程</span></th>
+              <td>2K（合計3,300行）</td><td class="amt">$22,500</td><td>約¥367万</td><td>$6.82</td>
+            </tr>
+            <tr>
+              <th>Evolution Package<span class="en-name">評価ケース集（訓練データとは別区分）</span></th>
+              <td>50件</td><td class="amt">$2,500</td><td>約¥407,000</td><td>$50.00 / 件</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bars">
+        <h3>訓練データの行単価：1Kティアと2Kティア</h3>
+        <p class="unit">単位：USD／行。2Kティアは総行数（約3,300行）で割り戻した値です。</p>
+        <div class="bar-group">
+          <div class="gname">MCP エージェント軌跡<span>MCP Agent Trajectory</span></div>
+          <div class="bar-row"><span class="tk">1K</span><div class="bar-track"><div class="bar-fill" style="width:58%"></div></div><span class="val">7.28</span></div>
+          <div class="bar-row"><span class="tk">2K</span><div class="bar-track"><div class="bar-fill k2" style="width:32%"></div></div><span class="val">4.00</span></div>
+        </div>
+        <div class="bar-group">
+          <div class="gname">FC 英語<span>Function Calling EN</span></div>
+          <div class="bar-row"><span class="tk">1K</span><div class="bar-track"><div class="bar-fill" style="width:51%"></div></div><span class="val">6.40</span></div>
+          <div class="bar-row"><span class="tk">2K</span><div class="bar-track"><div class="bar-fill k2" style="width:28%"></div></div><span class="val">3.45</span></div>
+        </div>
+        <div class="bar-group">
+          <div class="gname">FC 日本語<span>Function Calling JA</span></div>
+          <div class="bar-row"><span class="tk">1K</span><div class="bar-track"><div class="bar-fill" style="width:68%"></div></div><span class="val">8.50</span></div>
+          <div class="bar-row"><span class="tk">2K</span><div class="bar-track"><div class="bar-fill k2" style="width:37%"></div></div><span class="val">4.64</span></div>
+        </div>
+        <div class="bar-group">
+          <div class="gname">CoT 規制対応・推論過程<span>Regulatory Compliance CoT</span></div>
+          <div class="bar-row"><span class="tk">1K</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="val">12.50</span></div>
+          <div class="bar-row"><span class="tk">2K</span><div class="bar-track"><div class="bar-fill k2" style="width:55%"></div></div><span class="val">6.82</span></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--g1)"></i>1Kティア（1,000行規模）</span><span><i style="background:var(--g2)"></i>2Kティア（合計約3,300行）</span></div>
+      </div>
+      <div class="note-box">評価ケース（$50/件）はこのグラフに入れていません。単位が「行」ではなく「検証済みケース」であり、同列に並べると誤読を招くためです。訓練データの行単価（最大でも $12.50）と評価ケースの件単価（$50）の差は、次節の「検証の工程」が生む差です。</div>
+    </div>
+  </section>
+
+  <!-- ================= 7 ================= -->
+  <section id="process">
+    <div class="sec-head">
+      <div class="sec-num c2">7</div>
+      <div>
+        <div class="kicker">詳細版</div>
+        <h2>評価ケース1件の工程 ― なぜ「作る」のは難しいのか</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>評価ケースは、文章を書けば出来上がるものではありません。エージェントを実際に動かし、エラーを<strong>本当に発生させ</strong>、是正を<strong>最後まで通し</strong>、結果を<strong>確かめる</strong>必要があります。1件は次の6工程のセットです。</p>
+      <div class="why-grid">
+        <div class="why">
+          <div class="n">1</div>
+          <h3>シナリオ設計</h3>
+          <p>どのエラーを、どの条件で踏ませるか。実務で起きる失敗の型から逆算して設計します。</p>
+        </div>
+        <div class="why">
+          <div class="n">2</div>
+          <h3>実行環境の用意</h3>
+          <p>エージェントとツール群を実際に動かせる環境を用意し、再現可能な状態に保ちます。</p>
+        </div>
+        <div class="why">
+          <div class="n">3</div>
+          <h3>エラーの再現</h3>
+          <p>rate limit（通信制限）や lock conflict（処理の競合）を、机上でなく実挙動として発生させます。</p>
+        </div>
+        <div class="why">
+          <div class="n">4</div>
+          <h3>是正手順の実行</h3>
+          <p>リトライ、競合の解消、代替手順への切替など、回復の全工程を最後まで実行します。</p>
+        </div>
+        <div class="why">
+          <div class="n">5</div>
+          <h3>最終状態の検証</h3>
+          <p>タスクが本当に完了したか（または、是正は完遂したがタスクとしては失敗したか）を判定します。</p>
+        </div>
+        <div class="why">
+          <div class="n">6</div>
+          <h3>分類と記録</h3>
+          <p>どの種別のケースかを定義に沿って分類し、後から再現・再計測できる形で記録を残します。</p>
+        </div>
+      </div>
+      <div class="lead-statement" style="margin-left:0;margin-right:0;max-width:none">つまり評価ケースの価格は、テキストの対価ではなく<strong>「再現と検証の工程」への対価</strong>です。ここを省いたデータは安く作れますが、採点には使えません。</div>
+    </div>
+  </section>
+
+  <!-- ================= 8 ================= -->
+  <section id="simulate">
+    <div class="sec-head">
+      <div class="sec-num c2">8</div>
+      <div>
+        <div class="kicker">詳細版 ・ 試算</div>
+        <h2>自前構築コストの試算</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>評価ケースを自社で一から作る場合の人件費を、前提を動かして試算できます。購入側の単価は Evolution Package の実績（$50/件＝約¥8,150/件）を評価ケースの目安として使います。</p>
+      <div class="card">
+        <div class="sim-row" style="margin-top:0">
+          <label>作る件数 <output id="o-cases">50件</output></label>
+          <input type="range" id="i-cases" min="10" max="500" step="10" value="50" />
+        </div>
+        <div class="sim-row">
+          <label>1件あたりの工数（全6工程） <output id="o-hours">3.0時間</output></label>
+          <input type="range" id="i-hours" min="0.5" max="10" step="0.5" value="3" />
+        </div>
+        <div class="sim-row">
+          <label>エンジニアの時間単価 <output id="o-rate">¥8,000</output></label>
+          <input type="range" id="i-rate" min="2000" max="30000" step="500" value="8000" />
+        </div>
+        <div class="stat-strip">
+          <div>
+            <div class="num" id="r-build">¥1,200,000</div>
+            <div class="lbl">自前構築（人件費のみ）</div>
+          </div>
+          <div>
+            <div class="num" id="r-hours">150時間</div>
+            <div class="lbl">総工数</div>
+          </div>
+          <div>
+            <div class="num" id="r-buy">¥407,425</div>
+            <div class="lbl">購入した場合（同件数）</div>
+          </div>
+        </div>
+      </div>
+      <div class="note-box"><b>前提と範囲。</b>この試算は人件費のみのモデルです。初期値（50件／1件3.0時間／時間単価¥8,000）は例示であり、自社の実態に合わせて動かしてください。分類定義や検証基盤の設計コスト、実行環境の維持費、失敗した試行のやり直しは含めていません。つまり<strong>自前側に有利な前提</strong>です。それでもなお、検証込みの評価ケースは「買うほうが安い」領域に入ることが分かります。初期値の前提では、自前構築は購入の約2.9倍。差額は¥792,575で、その分を自社固有のタスク設計や本業に回せます。試算時点：2027年1月。</div>
+    </div>
+  </section>
+
+  <!-- ================= 9 ================= -->
+  <section id="record">
+    <div class="sec-head">
+      <div class="sec-num c3">9</div>
+      <div>
+        <div class="kicker">詳細版</div>
+        <h2>検証の実績 ― 数字は再計測できる形で確定している</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>コスパの議論は、件数の裏づけがあって初めて成り立ちます。当ラボでは分類の定義（分類コード）を正本化し、件数を再現可能な形で確定させています。</p>
+      <div class="stat-strip four">
+        <div>
+          <div class="num">1,003<small>行</small></div>
+          <div class="lbl">MCP 1K の全行がエラー回復型の軌跡であることを確認済み</div>
+        </div>
+        <div>
+          <div class="num">231<small>件</small></div>
+          <div class="lbl">本命プール（回復の全工程を収録したケース）の確定件数</div>
+        </div>
+        <div>
+          <div class="num">122<small>件</small></div>
+          <div class="lbl">うち rate limit（通信制限）系</div>
+        </div>
+        <div>
+          <div class="num">109<small>件</small></div>
+          <div class="lbl">うち lock conflict（処理競合）系。重複は0件</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3 style="font-size:16.5px;font-weight:800">本命プール231件の内訳</h3>
+        <p style="margin-top:6px;font-size:15px;color:var(--ink-2)">分類コード正本化後の確定値（2026年12月27日）。当初245件と見込まれた候補から、文脈判定で対象外（git のマージ競合など）を除外し、231件に確定しました。</p>
+        <div class="split"><div class="a" style="width:52.8%"></div><div class="b" style="width:47.2%"></div></div>
+        <div class="split-lbl"><span>rate limit 系　122件（52.8%）</span><span>lock conflict 系　109件（47.2%）</span></div>
+        <ul class="dlist">
+          <li><b>Evolution Package 50件の構成</b>：プールからの無改変の切り出し40件（rate 20／lock 20）＋失敗行10件（生成候補40件が全件検査を通過し、その中から仕様どおりに採用）。構成比は納品マニフェストで開示します。</li>
+          <li><b>再検証</b>：切り出し・生成の双方について再検証を実施し、全件合格。納品ファイル（JSONL）の SHA-256 ハッシュを記録し、改変の有無を後から照合できる形にしています。</li>
+          <li><b>数え方の注記</b>：231件は「直せた割合」ではなく、エラー発生から回復の最終検証まで<strong>全工程を収録したケースの数</strong>です。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 10 ================= -->
+  <section id="ecosystem">
+    <div class="sec-head">
+      <div class="sec-num c1">10</div>
+      <div>
+        <div class="kicker">周辺の仕組み</div>
+        <h2>評価API「ひるめ」と入口の充当設計</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="status-list">
+        <div class="status">
+          <span class="badge done">評価API</span>
+          <div>
+            <h3>ひるめ</h3>
+            <p>採点と失敗分類だけを返す評価APIです。判定の基準となる黄金データそのものは公開せず、「測る仕組み」だけを提供します。Free枠は月100回まで。データセット購入前の確認や、購入後の継続的な測定に使えます。</p>
+          </div>
+        </div>
+        <div class="status">
+          <span class="badge now">充当ルール</span>
+          <div>
+            <h3>入口費用は無駄にならない</h3>
+            <p>$990 のパイロット（パイロットは60日以内の1K移行で全額、60日を超えた場合は50％）、$2,500 の Evolution Package は、いずれも後日に上位（フルセット／本格導入）へ進む場合、その見積もりへ充当される設計です。「試すための費用」と「買うための費用」が分かれていないため、段階導入でも総額は膨らみません。</p>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <p>公開の実績として、データセットの Hugging Face 累計ダウンロード数は1,440件（2026年12月31日実測）に達しています。店頭（Gumroad／Hugging Face／GitHub）は常時公開のショーケースとして維持し、個別の評価はパイロットから始める二層構造です。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 11 ================= -->
+  <section id="summary">
+    <div class="sec-head">
+      <div class="sec-num gold">11</div>
+      <div>
+        <div class="kicker">まとめ</div>
+        <h2>提言まとめ</h2>
+      </div>
+    </div>
+    <div class="sec-body">
+      <div class="why-grid" style="grid-template-columns:1fr">
+        <div class="why">
+          <div class="n">一</div>
+          <h3>比較の物差しを「検証単価」に変える</h3>
+          <p>データ調達の比較では、行単価ではなく「検証済みの1件がいくらか」を基準にしてください。未検証データの整備・検証コストは、必ず買い手側に移転します。</p>
+        </div>
+        <div class="why">
+          <div class="n">二</div>
+          <h3>評価データは自作より調達が合理的</h3>
+          <p>評価ケースは再現・是正・検証の工程が本体で、自作の人件費は購入価格を大きく上回ります（第8節の試算）。自社の工数は、自社固有のタスク設計に集中させるほうが合理的です。</p>
+        </div>
+        <div class="why">
+          <div class="n">三</div>
+          <h3>入口から段階的に確かめる</h3>
+          <p>Starter（$49）で中身を、パイロット（$990）で自社タスクでの効きを確かめてから本格導入へ。入口費用は充当されるため、段階を踏んでも総額の不利はありません。</p>
+        </div>
+        <div class="why">
+          <div class="n">四</div>
+          <h3>失敗ケースを含む評価で、実務耐性を測る</h3>
+          <p>エージェントの実力差が出るのはエラー時です。回復の全工程を収録したケース（本命プール231件）で測ることで、導入後の実務耐性を事前に評価できます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CLOSING ================= -->
+  <section>
+    <div class="closing">
+      <h2>三世代の全体像は、おまとめ資料で</h2>
+      <p>基礎の教科書（TUKUYOMI）から働き手の教科書（NextGen）、管理者の教科書（AOSTS）まで、私たちの教材の全体像と現在地は、おまとめ資料にまとめています。</p>
+      <a class="big-link" href="https://springofwindslabs.github.io/springofwinds-datasets/">おまとめ資料（日本語版）を見る →</a>
+      <p class="contact-line">English version: <a href="cost-en.html">Why our datasets cost what they cost</a></p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="logo">Spring <span>of</span> Winds Labs</div>
+    <p>生成データのコスパ提言資料（日本語版 ・ 公開版） ― 2027年1月</p>
+    <p class="basis">価格は店頭（Gumroad）表示が正です（本ページの価格は2027年1月時点の店頭表示）。円換算は2027年1月1日現在のレート（1ドル＝162.97円）による概算です。行単価は価格÷行数の参考値です。件数・内訳は2026年12月27日の分類コード正本化による確定値、Hugging Face 累計ダウンロード数は2026年12月31日の実測値（1,440件）です。自前構築の試算は、前提（工数・時間単価）を明示したモデルであり、実績値ではありません。</p>
+  </footer>
+
+</div>
+<script>
+(function () {
+  var c = document.getElementById('i-cases'),
+      h = document.getElementById('i-hours'),
+      r = document.getElementById('i-rate');
+  if (!c || !h || !r) return;
+  function f(n) { return Math.round(n).toLocaleString('ja-JP'); }
+  function upd() {
+    var cv = +c.value, hv = +h.value, rv = +r.value, th = cv * hv;
+    document.getElementById('o-cases').textContent = cv + '件';
+    document.getElementById('o-hours').textContent = hv.toFixed(1) + '時間';
+    document.getElementById('o-rate').textContent = '¥' + f(rv);
+    document.getElementById('r-build').textContent = '¥' + f(cv * hv * rv);
+    document.getElementById('r-hours').textContent = (th % 1 ? th.toFixed(1) : f(th)) + '時間';
+    document.getElementById('r-buy').textContent = '¥' + f(cv * 50 * 162.97);
+  }
+  [c, h, r].forEach(function (el) { el.addEventListener('input', upd); });
+  upd();
+})();
+</script>
+</body>
+</html>
